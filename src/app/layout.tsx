@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Onest, Wix_Madefor_Display } from "next/font/google";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { MotionProvider } from "@/components/providers/MotionProvider";
 import "./globals.css";
 
 const onest = Onest({
@@ -19,16 +19,16 @@ const wixDisplay = Wix_Madefor_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kotostroy.ru"),
-  title: "Котострой: мастерская архитектурной мебели для котов",
+  title: "котострой. Архитектурная мебель для котов из гнутой фанеры",
   description:
-    "Башни, настенные маршруты, напольные капсулы и сменные блоки для котов из гнутой берёзовой фанеры 15 мм и мериносового войлока 6 мм. От 5 900 ₽, Долями 0% и 14 дней тест-драйва.",
+    "Московская мастерская мебели для котов: башни, настенные маршруты, капсулы и сменные блоки из берёзовой фанеры 15 мм и мериносового войлока 6 мм.",
   openGraph: {
-    title: "Котострой: дом бизнес-класса для кота без плюша и ипотеки",
+    title: "котострой. Архитектурная мебель для котов",
     description:
-      "Московская мастерская мебели для котов из гнутой фанеры 15 мм и мериносового войлока. 4 категории, от 5 900 ₽, доставка по всей России.",
+      "Гнутая берёзовая фанера 15 мм, мериносовый войлок 6 мм, тест нагрузки до 16 кг и 14 дней тест-драйва дома.",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/images/hero-tower.jpg", width: 1376, height: 768, alt: "Котострой" }],
+    images: [{ url: "/images/studio-birch.jpg", width: 1200, height: 900, alt: "котострой." }],
   },
 };
 
@@ -39,8 +39,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={`${onest.variable} ${wixDisplay.variable}`}>
-      <body className="min-h-screen bg-[#FFFDF9] font-sans text-[#19231B] antialiased selection:bg-[#C6411E] selection:text-white">
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+      <body className="min-h-screen bg-[#FAF8F4] font-sans text-[#181715] antialiased selection:bg-[#B84426] selection:text-white">
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

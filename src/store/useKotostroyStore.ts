@@ -19,32 +19,31 @@ export interface CartItem {
   quantity: number;
 }
 
+export type InfoModalTab = "showroom" | "callback" | "certificates" | "team";
+
 export type ActiveModal =
   | null
   | { type: "product"; productId: ProductId }
   | { type: "quiz" }
-  | { type: "certificates" }
-  | { type: "showroom"; initialMode?: "showroom" | "callback" }
-  | { type: "lightbox"; index: number };
-
-export type CheckoutSource = "cart" | "configurator";
+  | { type: "info"; tab: InfoModalTab };
 
 interface KotostroyState {
   unitId: UnitId;
   woodFinish: WoodFinishId;
   feltColor: FeltColorId;
   addons: AddonId[];
+  catNameDraft: string;
 
   cartItems: CartItem[];
   cartOpen: boolean;
   activeModal: ActiveModal;
-  checkoutSource: CheckoutSource;
 
   setUnitId: (unitId: UnitId) => void;
   setWoodFinish: (woodFinish: WoodFinishId) => void;
   setFeltColor: (feltColor: FeltColorId) => void;
+  setFinishPair: (woodFinish: WoodFinishId, feltColor: FeltColorId) => void;
   toggleAddon: (addonId: AddonId) => void;
-  setCheckoutSource: (source: CheckoutSource) => void;
+  setCatNameDraft: (name: string) => void;
 
   addToCart: (
     productId: ProductId,
@@ -85,25 +84,26 @@ function buildCartItemKey(
 
 export const useKotostroyStore = create<KotostroyState>((set) => ({
   unitId: "duplex-d2",
-  woodFinish: "walnut",
-  feltColor: "graphite",
+  woodFinish: "birch",
+  feltColor: "oat",
   addons: [],
+  catNameDraft: "",
 
   cartItems: [],
   cartOpen: false,
   activeModal: null,
-  checkoutSource: "configurator",
 
   setUnitId: (unitId) => set({ unitId }),
   setWoodFinish: (woodFinish) => set({ woodFinish }),
   setFeltColor: (feltColor) => set({ feltColor }),
+  setFinishPair: (woodFinish, feltColor) => set({ woodFinish, feltColor }),
   toggleAddon: (addonId) =>
     set((state) => ({
       addons: state.addons.includes(addonId)
         ? state.addons.filter((id) => id !== addonId)
         : [...state.addons, addonId],
     })),
-  setCheckoutSource: (checkoutSource) => set({ checkoutSource }),
+  setCatNameDraft: (catNameDraft) => set({ catNameDraft }),
 
   addToCart: (productId, opts) =>
     set((state) => {
@@ -126,35 +126,26 @@ export const useKotostroyStore = create<KotostroyState>((set) => ({
 
       return {
         cartItems: nextItems,
-        checkoutSource: "cart",
         cartOpen: opts?.openDrawer ?? false,
         activeModal: opts?.openDrawer ? null : state.activeModal,
       };
     }),
 
   updateCartQuantity: (key, delta) =>
-    set((state) => {
-      const nextItems = state.cartItems
+    set((state) => ({
+      cartItems: state.cartItems
         .map((item) =>
           item.key === key ? { ...item, quantity: Math.min(10, item.quantity + delta) } : item
         )
-        .filter((item) => item.quantity > 0);
-      return {
-        cartItems: nextItems,
-        checkoutSource: nextItems.length === 0 ? "configurator" : state.checkoutSource,
-      };
-    }),
+        .filter((item) => item.quantity > 0),
+    })),
 
   removeFromCart: (key) =>
-    set((state) => {
-      const nextItems = state.cartItems.filter((item) => item.key !== key);
-      return {
-        cartItems: nextItems,
-        checkoutSource: nextItems.length === 0 ? "configurator" : state.checkoutSource,
-      };
-    }),
+    set((state) => ({
+      cartItems: state.cartItems.filter((item) => item.key !== key),
+    })),
 
-  clearCart: () => set({ cartItems: [], checkoutSource: "configurator" }),
+  clearCart: () => set({ cartItems: [] }),
   setCartOpen: (cartOpen) =>
     set((state) => ({
       cartOpen,

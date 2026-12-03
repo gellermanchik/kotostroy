@@ -1,9 +1,3 @@
-export interface ComparisonRow {
-  criterion: string;
-  petStore: string;
-  kotostroy: string;
-}
-
 export interface ResidentReview {
   id: string;
   breedCategory: "all" | "british" | "mainecoon" | "sphynx" | "street" | "duo";
@@ -31,34 +25,6 @@ export interface SettlementStep {
   title: string;
   description: string;
 }
-
-export const COMPARISON_ROWS: ComparisonRow[] = [
-  {
-    criterion: "Каркас и геометрия",
-    petStore: "Картонная гильза на саморезе. Люфт на 4-й месяц, крен к 9-му.",
-    kotostroy: "Гнутая берёзовая фанера 15 мм и скрытые стальные стяжки М6.",
-  },
-  {
-    criterion: "Обивка и статика",
-    petStore: "Синтетический плюш. Бьёт током, копит пыль и колтуны.",
-    kotostroy: "Натуральный мериносовый войлок 6 мм на скрытой липучке.",
-  },
-  {
-    criterion: "Запах и сборка",
-    petStore: "Дешёвый контактный клей. Первые две недели кот обходит стороной.",
-    kotostroy: "Водное масло-воск и намотка сизаля 8 мм без клея. Заселение в 1-й вечер.",
-  },
-  {
-    criterion: "Срок службы",
-    petStore: "10-12 месяцев, затем вынос к контейнерам и повторная покупка.",
-    kotostroy: "От 5 лет благодаря сменным блокам сизаля и войлочным панелям.",
-  },
-  {
-    criterion: "В интерьере",
-    petStore: "Ремонт за миллион и леопардовая будка посреди гостиной.",
-    kotostroy: "Архитекторы спрашивают, в какой мастерской вы заказали этот стеллаж.",
-  },
-];
 
 export const BREED_FILTERS = [
   { id: "all", label: "Все жильцы (5)" },

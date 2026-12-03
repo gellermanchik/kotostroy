@@ -1,17 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #FFFDF9;
-  --color-warm: #F6F2EA;
-  --color-sage: #ECF1E6;
-  --color-forest: #19261C;
-  --color-forest-soft: #243628;
-  --color-ink: #19231B;
-  --color-muted: #566258;
-  --color-coral: #C6411E;
-  --color-coral-hover: #AA3516;
-  --color-honey: #F2B749;
-  --color-honey-soft: #FFF2D6;
+  --color-plaster: #FAF8F4;
+  --color-linen: #F2EEE7;
+  --color-charcoal: #181715;
+  --color-charcoal-soft: #242220;
+  --color-muted: #5E5B55;
+  --color-terracotta: #B84426;
+  --color-terracotta-hover: #9B361C;
 
   --font-display: var(--font-wix), system-ui, sans-serif;
   --font-sans: var(--font-onest), system-ui, sans-serif;
@@ -19,40 +15,34 @@
 
 @layer base {
   html {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
-    scroll-behavior: auto;
+    background-color: var(--color-plaster);
+    color: var(--color-charcoal);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    background-color: var(--color-plaster);
+    color: var(--color-charcoal);
     font-family: var(--font-sans);
     overflow-x: clip;
   }
-}
 
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
 
-.animate-marquee {
-  animation: marquee-scroll 28s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
+  p {
+    text-wrap: pretty;
   }
 }

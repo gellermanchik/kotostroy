@@ -3,6 +3,7 @@ import {
   computeBundleTotals,
   computeConfigPrice,
   computeDeliveryCost,
+  isFreeDeliveryCart,
   type AddonId,
   type DeliveryMode,
   type FeltColorId,
@@ -141,7 +142,11 @@ export function calculateAuthoritativeOrder(input: CreateLeadInput): {
   }
   if (input.items.length > 0) {
     const totals = computeBundleTotals(input.items);
-    const deliveryCostRub = computeDeliveryCost(input.deliveryMode, totals.finalTotal);
+    const deliveryCostRub = computeDeliveryCost(
+      input.deliveryMode,
+      totals.finalTotal,
+      isFreeDeliveryCart(input.items)
+    );
     return {
       itemsSubtotal: totals.finalTotal,
       discountRub: totals.discountRub,

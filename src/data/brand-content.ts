@@ -1,31 +1,7 @@
-import type { ProductId } from "./catalog";
-
-export interface BrandMetric {
-  value: number;
-  kind: "int" | "decimal";
-  digits?: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
-  detail: string;
-}
-
-export interface RoomScenario {
-  id: string;
-  tag: string;
-  title: string;
-  problem: string;
-  solution: string;
-  recommendedProductId: ProductId;
-  recommendedLabel: string;
-  stats: string;
-}
-
 export interface PriceBreakdownItem {
   label: string;
   pct: number;
   rub: string;
-  color: string;
   note: string;
 }
 
@@ -43,19 +19,6 @@ export interface PartnerItem {
   note: string;
 }
 
-export interface InteriorGalleryItem {
-  id: string;
-  cityAndArea: string;
-  title: string;
-  modelName: string;
-  productId: ProductId;
-  finishSummary: string;
-  caption: string;
-  image: string;
-  imageAlt: string;
-  spanClass: string;
-}
-
 export interface CertificateItem {
   code: string;
   title: string;
@@ -63,122 +26,35 @@ export interface CertificateItem {
   summary: string;
 }
 
-export const BRAND_METRICS: BrandMetric[] = [
-  {
-    value: 1420,
-    kind: "int",
-    suffix: "+",
-    label: "котов уже заселились",
-    detail: "От студий в Москве до квартир в Казани, Екатеринбурге и Петербурге",
-  },
-  {
-    value: 4.9,
-    kind: "decimal",
-    digits: 1,
-    suffix: " / 5",
-    label: "средняя оценка жильцов",
-    detail: "По 318 подтверждённым отзывам с фотографиями в реальных интерьерах",
-  },
-  {
-    value: 0,
-    kind: "int",
-    label: "поломок каркаса за 3 года",
-    detail: "Берёзовая фанера 15 мм и скрытые стальные стяжки М6 держат до 16 кг",
-  },
-  {
-    value: 24,
-    kind: "int",
-    suffix: " мес.",
-    label: "честной гарантии",
-    detail: "Плюс 14 дней спокойного тест-драйва дома с полным возвратом оплаты",
-  },
-];
-
-export const ROOM_SCENARIOS: RoomScenario[] = [
-  {
-    id: "small-studio",
-    tag: "Квартира 28-42 м²",
-    title: "Мало места на полу, но кот просит высоту",
-    problem:
-      "В студии каждый метр занят диваном, столом и роботом-пылесосом. Обычный громоздкий комплекс перегораживает проход и собирает пыль.",
-    solution:
-      "Настенная трасса «Виадук» или «Маршрут Проспект» переносит всю активность кота на пустую стену у окна. Пол остаётся на 100% свободным.",
-    recommendedProductId: "wall-prospekt",
-    recommendedLabel: "Смотреть «Маршрут Проспект»",
-    stats: "0 м² занятого пола · нагрузка 18 кг на модуль",
-  },
-  {
-    id: "heavy-breed",
-    tag: "Крупный кот 8-14 кг",
-    title: "Мейн-кун или британец роняет магазинные столбы",
-    problem:
-      "Дешёвые столбы держатся на картонной трубке и одном саморезе. После пары прыжков с разбега башня начинает крениться, и кот её бросает.",
-    solution:
-      "«Пентхаус П-3» весит 18,6 кг за счёт двойной плиты основания и выдерживает боковой импульс до 16 кг. Стоит как вкопанный на любом паркете.",
-    recommendedProductId: "penthouse-p3",
-    recommendedLabel: "Смотреть «Пентхаус П-3»",
-    stats: "Вес 18,6 кг · стендовый тест 16 кг",
-  },
-  {
-    id: "fresh-renovation",
-    tag: "Новый ремонт и диван",
-    title: "Нужно срочно спасти обивку дивана и не испортить интерьер",
-    problem:
-      "Кошки дерут угол дивана не из вредности, а потому что рядом нет высокой устойчивой опоры, за которую удобно зацепиться в полный рост.",
-    solution:
-      "Ставим «Дуплекс Д-2» в цвет вашего шпона рядом с любимой зоной. Через 3 дня кот переключается на плотный сизаль 8 мм без запаха клея.",
-    recommendedProductId: "duplex-d2",
-    recommendedLabel: "Смотреть «Дуплекс Д-2»",
-    stats: "3 оттенка дерева · 3 цвета мериноса",
-  },
-  {
-    id: "two-cats",
-    tag: "Два кота в одном доме",
-    title: "Вечерние споры за единственный подоконник",
-    problem:
-      "Когда у двух котов одна общая лежанка, начинается борьба за верхнюю точку и ревность к территории.",
-    solution:
-      "Комбинация высокой башни и напольной капсулы «Ниша» (или шезлонга «Подоконник») разделяет уровни и даёт скидку 7% на комплект.",
-    recommendedProductId: "floor-nisha",
-    recommendedLabel: "Смотреть «Капсулу Ниша»",
-    stats: "Скидка 7% при заказе от 2 предметов",
-  },
-];
-
 export const PRICE_BREAKDOWN: PriceBreakdownItem[] = [
   {
     label: "Материалы и фурнитура",
     pct: 38,
     rub: "8 320 ₽",
-    color: "#19261C",
     note: "Карельская берёза 15 мм сорта 1/1, меринос 6 мм, сизаль 8 мм, стальные футорки М6, масло EN 71-3",
   },
   {
     label: "Столярный цех и ЧПУ в Москве",
     pct: 27,
     rub: "5 910 ₽",
-    color: "#C6411E",
     note: "Гнутьё шпона в пресс-формах, ЧПУ-раскрой, ручная шлифовка кромок R4 до P320, сборка и контроль",
   },
   {
     label: "Логистика, упаковка и тест-драйв",
     pct: 14,
     rub: "3 070 ₽",
-    color: "#F2B749",
     note: "Пятислойный гофрокороб, бесплатная доставка по Москве, субсидия СДЭК и резерв на возврат 14 дней",
   },
   {
     label: "Гарантия и 300 ₽ в приют",
     pct: 6,
     rub: "1 310 ₽",
-    color: "#6B8B70",
     note: "Сервисный фонд гарантии 24 месяца + фиксированное перечисление 300 ₽ в фонд помощи бездомным котам",
   },
   {
     label: "Развитие мастерской (0% наценки сетей)",
     pct: 15,
     rub: "3 290 ₽",
-    color: "#B4A897",
     note: "Продаём напрямую без 45-60% маржи зоосетей, чтобы вкладывать в материалы и разработку новых серий",
   },
 ];
@@ -227,74 +103,6 @@ export const BRAND_PARTNERS: PartnerItem[] = [
     name: "Хлебозавод №9",
     category: "Шоурум-пространство",
     note: "Открытая мастерская-шоурум в павильоне 4, где можно прийти с котом и потрогать образцы",
-  },
-];
-
-export const INTERIOR_GALLERY: InteriorGalleryItem[] = [
-  {
-    id: "gal-1",
-    cityAndArea: "Москва, Хамовники · 54 м²",
-    title: "Светлая гостиная с купольной башней у панорамного окна",
-    modelName: "Пентхаус П-3",
-    productId: "penthouse-p3",
-    finishSummary: "Натуральная берёза · Овсяный войлок",
-    caption:
-      "Хозяева искали башню, которая поддержит тёплый паркет и не перекроет дневной свет. Кот Арсений занял верхний купол в первый вечер.",
-    image: "/images/hero-tower.jpg",
-    imageAlt: "Интерьер гостиной в Хамовниках с башней Котострой и британским котом",
-    spanClass: "md:col-span-7",
-  },
-  {
-    id: "gal-2",
-    cityAndArea: "Москва, Басманный · 36 м²",
-    title: "Настенный воздушный маршрут вместо громоздкой стойки",
-    modelName: "Маршрут «Проспект»",
-    productId: "wall-prospekt",
-    finishSummary: "Натуральная берёза · Овсяный войлок",
-    caption:
-      "В компактной квартире освободили пол для робота-пылесоса: рыжий кот Персик проходит всю стену по изогнутым полкам к гамаку у окна.",
-    image: "/images/wall-viaduct.jpg",
-    imageAlt: "Настенный маршрут Проспект в небольшой квартире в Москве",
-    spanClass: "md:col-span-5",
-  },
-  {
-    id: "gal-3",
-    cityAndArea: "Санкт-Петербург, Петроградка · 68 м²",
-    title: "Напольная капсула рядом с льняным диваном",
-    modelName: "Капсула «Ниша»",
-    productId: "floor-nisha",
-    finishSummary: "Натуральная берёза · Овсяный войлок",
-    caption:
-      "Возрастная шотландская кошка любит быть рядом с людьми во время фильмов, но в своём закрытом домике без сквозняков.",
-    image: "/images/floor-nisha.jpg",
-    imageAlt: "Напольная капсула Ниша на дубовом паркете рядом со светлым диваном",
-    spanClass: "md:col-span-4",
-  },
-  {
-    id: "gal-4",
-    cityAndArea: "Екатеринбург · 44 м²",
-    title: "Тёплый шезлонг на широком каменном подоконнике",
-    modelName: "Шезлонг «Подоконник»",
-    productId: "window-lounger",
-    finishSummary: "Натуральная берёза · Терракота",
-    caption:
-      "Терракотовый войлок стал тёплым акцентом на бетонном подоконнике. Русская голубая проводит здесь по 5 часов каждый день.",
-    image: "/images/window-lounger.jpg",
-    imageAlt: "Шезлонг Подоконник с серым котом на солнечном окне",
-    spanClass: "md:col-span-4",
-  },
-  {
-    id: "gal-5",
-    cityAndArea: "Казань · 72 м²",
-    title: "Преображение угла гостиной после отказа от плюша",
-    modelName: "Дуплекс Д-2",
-    productId: "duplex-d2",
-    finishSummary: "Натуральная берёза · Графит",
-    caption:
-      "Тот самый случай из блока «До / После»: угол комнаты стал визуально чище, а обивка кресла рядом осталась целой.",
-    image: "/images/after-kotostroy.jpg",
-    imageAlt: "Светлая гостиная с башней Котострой после замены плюшевого комплекса",
-    spanClass: "md:col-span-4",
   },
 ];
 

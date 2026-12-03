@@ -2,12 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ShoppingBag } from "lucide-react";
 import {
   BATCH_META,
   CATALOG_ADDONS,
-  CATALOG_UNITS,
   computeAddonsSum,
   computeBundleTotals,
   computeConfigPrice,
@@ -18,16 +16,16 @@ import {
   getProductById,
   getUnitById,
   getWoodById,
+  isFreeDeliveryCart,
   quoteName,
   type DeliveryMode,
 } from "@/data/catalog";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
 import type { LeadRecord } from "@/lib/lead-schema";
+import { scrollToSection } from "@/lib/scroll";
 import { cn } from "@/lib/cn";
 import { formatRub } from "@/lib/format";
-
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const DELIVERY_OPTIONS: { id: DeliveryMode; label: string }[] = [
   { id: "moscow", label: "Курьер Москва и МО" },
@@ -40,15 +38,13 @@ export function ContractSection() {
   const woodFinish = useKotostroyStore((s) => s.woodFinish);
   const feltColor = useKotostroyStore((s) => s.feltColor);
   const addons = useKotostroyStore((s) => s.addons);
+  const catNameDraft = useKotostroyStore((s) => s.catNameDraft);
   const cartItems = useKotostroyStore((s) => s.cartItems);
-  const checkoutSource = useKotostroyStore((s) => s.checkoutSource);
-  const setUnitId = useKotostroyStore((s) => s.setUnitId);
-  const setCheckoutSource = useKotostroyStore((s) => s.setCheckoutSource);
   const setCartOpen = useKotostroyStore((s) => s.setCartOpen);
   const clearCart = useKotostroyStore((s) => s.clearCart);
+  const setCatNameDraft = useKotostroyStore((s) => s.setCatNameDraft);
 
   const [ownerName, setOwnerName] = useState("");
-  const [catName, setCatName] = useState("");
   const [contact, setContact] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>("moscow");
   const [comment, setComment] = useState("");
@@ -61,8 +57,7 @@ export function ContractSection() {
     selectionKey: string;
   } | null>(null);
 
-  const hasCartItems = cartItems.length > 0;
-  const useCartBundle = hasCartItems && checkoutSource === "cart";
+  const useCartBundle = cartItems.length > 0;
   const bundleTotals = computeBundleTotals(cartItems);
 
   const unit = getUnitById(unitId);
@@ -72,9 +67,10 @@ export function ContractSection() {
   const selectedAddons = CATALOG_ADDONS.filter((a) => addons.includes(a.id));
 
   const itemsSubtotal = useCartBundle ? bundleTotals.finalTotal : singleSubtotal;
-  const deliveryCostRub = computeDeliveryCost(deliveryMode, itemsSubtotal);
+  const freeDelivery = useCartBundle && isFreeDeliveryCart(cartItems);
+  const deliveryCostRub = computeDeliveryCost(deliveryMode, itemsSubtotal, freeDelivery);
   const displayTotal = itemsSubtotal + deliveryCostRub;
-  const deliverySummaryLine = describeDeliveryLine(deliveryMode, itemsSubtotal);
+  const deliverySummaryLine = describeDeliveryLine(deliveryMode, itemsSubtotal, freeDelivery);
   const dolyami = Math.round(displayTotal / 4);
 
   const currentSelectionKey = useCartBundle
@@ -91,7 +87,7 @@ export function ContractSection() {
     setErrorMsg(null);
 
     const trimmedOwner = ownerName.trim();
-    const trimmedCat = catName.trim();
+    const trimmedCat = catNameDraft.trim();
     const trimmedContact = contact.trim();
 
     if (trimmedOwner.length < 2) {
@@ -160,69 +156,45 @@ export function ContractSection() {
     setConfirmedState(null);
     if (useCartBundle) clearCart();
     setOwnerName("");
-    setCatName("");
+    setCatNameDraft("");
     setContact("");
     setComment("");
     setErrorMsg(null);
   };
 
   return (
-    <section id="order" className="scroll-mt-24 bg-[#FFFDF9] py-20 md:py-28">
+    <section id="order" className="scroll-mt-20 bg-[#FAF8F4] py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="grid overflow-hidden rounded-[36px] bg-[#F6F2EA] shadow-sm lg:grid-cols-12">
-          {/* Left: Live configuration OR Multi-Item Cart Summary */}
-          <div className="flex flex-col justify-between bg-[#19261C] p-7 text-[#FFFDF9] sm:p-10 lg:col-span-5">
+        <div className="grid overflow-hidden rounded-3xl border border-[#181715]/[0.08] bg-white lg:grid-cols-12">
+          {/* Left: Unified Architectural Receipt (Syncs Automatically With Cart or Studio) */}
+          <div className="flex flex-col justify-between bg-[#181715] p-7 text-[#FAF8F4] sm:p-9 lg:col-span-5">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#F2B749]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
                   Партия {BATCH_META.batchNumber} · отгрузка {BATCH_META.shipDay}
                 </span>
                 {useCartBundle ? (
                   <button
                     type="button"
                     onClick={() => setCartOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-white/85 hover:border-white/40 hover:text-white"
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag className="h-3 w-3" />
                     Изменить ({bundleTotals.totalItems})
                   </button>
-                ) : null}
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("#collection")}
+                    className="text-[11px] font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    Изменить модель
+                  </button>
+                )}
               </div>
 
-              {/* Seamless source switcher when user has both a cart bundle and configurator selection */}
-              {hasCartItems ? (
-                <div
-                  role="group"
-                  aria-label="Источник заказа"
-                  className="mt-4 inline-flex rounded-full bg-white/10 p-1"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={useCartBundle}
-                    onClick={() => setCheckoutSource("cart")}
-                    className={cn(
-                      "rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors",
-                      useCartBundle ? "bg-[#FFFDF9] text-[#19261C]" : "text-white/75 hover:text-white"
-                    )}
-                  >
-                    Комплект ({bundleTotals.totalItems})
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={!useCartBundle}
-                    onClick={() => setCheckoutSource("configurator")}
-                    className={cn(
-                      "rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors",
-                      !useCartBundle ? "bg-[#FFFDF9] text-[#19261C]" : "text-white/75 hover:text-white"
-                    )}
-                  >
-                    Одна башня
-                  </button>
-                </div>
-              ) : null}
-
-              <h2 className="mt-5 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.025em]">
-                {useCartBundle ? "Ваш собранный комплект" : "Ваш выбранный дом для кота"}
+              <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+                {useCartBundle ? "Ваш комплект к брони" : "Выбранная башня"}
               </h2>
 
               {useCartBundle ? (
@@ -242,9 +214,9 @@ export function ContractSection() {
                     return (
                       <div
                         key={item.key}
-                        className="flex items-center gap-3.5 rounded-[20px] bg-white/[0.07] p-3.5"
+                        className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#242220] p-3.5"
                       >
-                        <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-[#243628]">
+                        <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-[#181715]">
                           <Image
                             src={product.image}
                             alt={product.imageAlt}
@@ -257,11 +229,11 @@ export function ContractSection() {
                           <p className="truncate font-display text-sm font-bold text-white">
                             {product.name} {item.quantity > 1 ? `× ${item.quantity}` : ""}
                           </p>
-                          <p className="mt-0.5 truncate text-[11px] text-white/70">
+                          <p className="mt-0.5 truncate text-[11px] text-white/65">
                             {finishCaption}
                           </p>
                           {item.addons.length > 0 ? (
-                            <p className="mt-0.5 truncate text-[11px] text-[#F2B749]">
+                            <p className="mt-0.5 truncate text-[11px] text-[#E07658]">
                               +{" "}
                               {item.addons
                                 .map((id) => getAddonById(id)?.shortName)
@@ -270,7 +242,7 @@ export function ContractSection() {
                             </p>
                           ) : null}
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-[#F2B749]">
+                        <span className="shrink-0 text-xs font-bold text-white">
                           {formatRub(unitWithAddons * item.quantity)}
                         </span>
                       </div>
@@ -278,11 +250,11 @@ export function ContractSection() {
                   })}
 
                   {bundleTotals.discountRub > 0 ? (
-                    <div className="flex items-center justify-between rounded-2xl bg-[#243628] px-4 py-2.5 text-xs">
-                      <span className="text-white/85">
+                    <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#242220] px-4 py-2.5 text-xs">
+                      <span className="text-white/80">
                         Скидка {BATCH_META.bundleDiscountPct}% за комплект
                       </span>
-                      <span className="font-bold text-[#F2B749]">
+                      <span className="font-bold text-[#E07658]">
                         -{formatRub(bundleTotals.discountRub)}
                       </span>
                     </div>
@@ -290,88 +262,55 @@ export function ContractSection() {
                 </div>
               ) : (
                 <>
-                  {/* Quick model switcher */}
-                  <div
-                    role="group"
-                    aria-label="Переключение модели башни"
-                    className="mt-6 flex flex-wrap gap-2"
-                  >
-                    {CATALOG_UNITS.map((item) => {
-                      const active = item.id === unitId;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setUnitId(item.id)}
-                          className={cn(
-                            "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                            active
-                              ? "bg-[#FFFDF9] text-[#19261C]"
-                              : "bg-white/10 text-white/75 hover:bg-white/18 hover:text-white"
-                          )}
-                        >
-                          {item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-4 rounded-[24px] bg-white/[0.07] p-4">
-                    <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#243628]">
+                  <div className="mt-6 flex items-center gap-4 rounded-2xl border border-white/10 bg-[#242220] p-4">
+                    <div className="relative h-18 w-22 shrink-0 overflow-hidden rounded-xl bg-[#181715]">
                       <Image
                         src={unit.image}
                         alt={unit.imageAlt}
                         fill
-                        sizes="96px"
+                        sizes="88px"
                         className="object-cover"
                       />
                     </div>
                     <div>
-                      <p className="font-display text-lg font-bold text-white">{unit.name}</p>
-                      <p className="mt-0.5 text-xs text-white/72">
+                      <p className="font-display text-base font-bold text-white">{unit.name}</p>
+                      <p className="mt-0.5 text-xs text-white/65">
                         Высота {unit.heightCm} см · вес {unit.weightKg} · тест {unit.loadKg} кг
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-[#F2B749]">
-                        {deliverySummaryLine}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-6 space-y-3 text-sm">
+                  <div className="mt-5 space-y-2.5 text-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-white/68">Оттенок дерева</span>
+                      <span className="text-white/60">Дерево</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-white/40"
+                          className="h-3 w-3 rounded-full border border-white/40"
                           style={{ backgroundColor: wood.swatchHex }}
                         />
                         {wood.name}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-white/68">Мериносовый войлок</span>
+                      <span className="text-white/60">Войлок</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-white/40"
+                          className="h-3 w-3 rounded-full border border-white/40"
                           style={{ backgroundColor: felt.swatchHex }}
                         />
                         {felt.name}
                       </span>
                     </div>
                     {selectedAddons.length > 0 ? (
-                      <div className="border-t border-white/10 pt-3">
-                        <span className="text-xs text-white/65">Дополнения</span>
-                        <ul className="mt-2 space-y-1.5">
-                          {selectedAddons.map((addon) => (
-                            <li key={addon.id} className="flex items-center justify-between text-xs">
-                              <span className="text-white/90">{addon.shortName}</span>
-                              <span className="font-semibold text-[#F2B749]">
-                                +{formatRub(addon.price)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                      <div className="border-t border-white/10 pt-2.5">
+                        {selectedAddons.map((addon) => (
+                          <div key={addon.id} className="flex items-center justify-between text-xs py-0.5">
+                            <span className="text-white/80">{addon.shortName}</span>
+                            <span className="font-semibold text-white">
+                              +{formatRub(addon.price)}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     ) : null}
                   </div>
@@ -379,8 +318,8 @@ export function ContractSection() {
               )}
             </div>
 
-            <div className="mt-8 border-t border-white/15 pt-6">
-              <div className="mb-3 flex items-center justify-between gap-3 text-xs text-white/75">
+            <div className="mt-8 border-t border-white/12 pt-5">
+              <div className="mb-2.5 flex items-center justify-between gap-3 text-xs text-white/70">
                 <span>{deliverySummaryLine}</span>
                 <span className="font-semibold text-white">
                   {deliveryCostRub === 0 ? "0 ₽" : `+${formatRub(deliveryCostRub)}`}
@@ -388,260 +327,228 @@ export function ContractSection() {
               </div>
 
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm text-white/72">Итого с доставкой</span>
+                <span className="text-sm text-white/70">Итого с доставкой</span>
                 <NumberDisplay
                   value={displayTotal}
                   kind="rub"
                   className="font-display text-3xl font-extrabold text-white"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-[#F2B749]">
-                Долями: 4 платежа по {formatRub(dolyami)} без переплаты
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-white/65">
-                Сейчас платить не нужно: бронь закрепляет позиции из партии {BATCH_META.batchNumber}{" "}
-                на 24 часа. 300 ₽ с каждой башни переводим в приют.
+              <p className="mt-1.5 text-xs text-white/70">
+                Долями: 4 платежа по {formatRub(dolyami)} · 300 ₽ в приют
               </p>
             </div>
           </div>
 
-          {/* Right: Clean Order Form or Warm Confirmation */}
+          {/* Right: Clean No-Prepayment Reservation Form */}
           <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
-            <AnimatePresence mode="wait">
-              {activeConfirmation ? (
-                <motion.div
-                  key="confirmed"
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className="rounded-[28px] bg-white p-7 sm:p-9"
-                >
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#ECF1E6]">
-                    <CheckCircle2 className="h-7 w-7 text-[#C6411E]" />
-                  </div>
+            {activeConfirmation ? (
+              <div className="rounded-2xl bg-[#FAF8F4] p-7 sm:p-8">
+                <CheckCircle2 className="h-8 w-8 text-[#B84426]" />
+                <h3 className="mt-4 font-display text-2xl font-extrabold text-[#181715]">
+                  Заказ для питомца {quoteName(activeConfirmation.catName)} забронирован
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#5E5B55]">
+                  {activeConfirmation.ownerName}, мы зафиксировали{" "}
+                  {activeConfirmation.items.length > 0
+                    ? `ваш комплект (${activeConfirmation.items.reduce((s, i) => s + i.quantity, 0)} шт.)`
+                    : `${quoteName(getUnitById(activeConfirmation.unitId).name)} (${getWoodById(activeConfirmation.woodFinish).name.toLowerCase()}, ${getFeltById(activeConfirmation.feltColor).name.toLowerCase()})`}
+                  . Напишем на{" "}
+                  <span className="font-semibold text-[#181715]">
+                    {activeConfirmation.contact}
+                  </span>{" "}
+                  в течение 15 минут, чтобы согласовать доставку.
+                </p>
 
-                  <h3 className="mt-5 font-display text-2xl font-extrabold text-[#19231B] sm:text-3xl">
-                    Заказ для питомца {quoteName(activeConfirmation.catName)} забронирован
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#566258] sm:text-base">
-                    {activeConfirmation.ownerName}, мы зафиксировали{" "}
-                    {activeConfirmation.items.length > 0
-                      ? `ваш комплект (${activeConfirmation.items.reduce((s, i) => s + i.quantity, 0)} шт.)`
-                      : `${quoteName(getUnitById(activeConfirmation.unitId).name)} (${getWoodById(activeConfirmation.woodFinish).name.toLowerCase()}, ${getFeltById(activeConfirmation.feltColor).name.toLowerCase()})`}
-                    . Напишем на{" "}
-                    <span className="font-semibold text-[#19231B]">
-                      {activeConfirmation.contact}
-                    </span>{" "}
-                    в течение 15 минут, чтобы подтвердить цвет и удобный день доставки.
-                  </p>
-
-                  <div className="mt-6 grid gap-3 rounded-2xl bg-[#F6F2EA] p-5 sm:grid-cols-2">
-                    <div>
-                      <span className="block text-xs text-[#566258]">Номер брони</span>
-                      <span className="mt-1 block font-display text-lg font-bold text-[#19231B]">
-                        {activeConfirmation.contractNumber}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-xs text-[#566258]">Итого с доставкой</span>
-                      <span className="mt-1 block font-display text-lg font-bold text-[#19231B]">
-                        {formatRub(activeConfirmation.totalPrice)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#19261C] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#243628]"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    Оформить ещё одну бронь
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="space-y-5"
-                >
+                <div className="mt-5 grid gap-3 rounded-xl border border-[#181715]/10 bg-white p-4 sm:grid-cols-2">
                   <div>
-                    <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#19231B] sm:text-3xl">
-                      Забронируйте заказ без предоплаты
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#566258] sm:text-base">
-                      Оставьте контакты: менеджер уточнит оттенок шпона под ваш пол, подскажет по
-                      монтажу и пришлёт ссылку на оплату или Долями после подтверждения.
-                    </p>
+                    <span className="block text-[11px] text-[#5E5B55]">Номер брони</span>
+                    <span className="mt-0.5 block font-display text-lg font-bold text-[#181715]">
+                      {activeConfirmation.contractNumber}
+                    </span>
                   </div>
+                  <div>
+                    <span className="block text-[11px] text-[#5E5B55]">Итого с доставкой</span>
+                    <span className="mt-0.5 block font-display text-lg font-bold text-[#181715]">
+                      {formatRub(activeConfirmation.totalPrice)}
+                    </span>
+                  </div>
+                </div>
 
-                  {/* Honeypot field hidden from real users */}
-                  <div className="hidden" aria-hidden="true">
-                    <label htmlFor="order-website">Ваш сайт</label>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#181715] px-5 py-3 text-xs font-semibold text-white hover:bg-[#2F2D2A]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Оформить ещё одну бронь
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <div>
+                  <h3 className="font-display text-2xl font-extrabold text-[#181715] sm:text-3xl">
+                    Забронируйте без предоплаты
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5E5B55]">
+                    Оставьте контакты: менеджер свяжется в течение 15 минут, сверит оттенок шпона
+                    под ваш интерьер и пришлёт ссылку на оплату или Долями.
+                  </p>
+                </div>
+
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="order-website">Ваш сайт</label>
+                  <input
+                    id="order-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#181715]">
+                    Способ получения
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Способ получения заказа"
+                    className="mt-2 flex flex-wrap gap-2"
+                  >
+                    {DELIVERY_OPTIONS.map((opt) => {
+                      const active = opt.id === deliveryMode;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setDeliveryMode(opt.id)}
+                          className={cn(
+                            "rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150",
+                            active
+                              ? "border-[#181715] bg-[#181715] text-white"
+                              : "border-[#181715]/12 bg-[#FAF8F4] text-[#5E5B55] hover:border-[#181715]/35 hover:text-[#181715]"
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="owner-name" className="block text-xs font-semibold text-[#181715]">
+                      Ваше имя
+                    </label>
                     <input
-                      id="order-website"
-                      name="website"
+                      id="owner-name"
+                      name="ownerName"
                       type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
+                      required
+                      autoComplete="name"
+                      placeholder="Например, Алина"
+                      value={ownerName}
+                      onChange={(e) => setOwnerName(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
                     />
                   </div>
 
-                  {/* Delivery mode pills */}
                   <div>
-                    <span className="block text-xs font-semibold text-[#19231B]">
-                      Способ получения
-                    </span>
-                    <div
-                      role="group"
-                      aria-label="Способ получения заказа"
-                      className="mt-2 flex flex-wrap gap-2"
+                    <label htmlFor="cat-name" className="block text-xs font-semibold text-[#181715]">
+                      Кличка главного жильца
+                    </label>
+                    <input
+                      id="cat-name"
+                      name="catName"
+                      type="text"
+                      required
+                      placeholder="Например, Аркадий"
+                      value={catNameDraft}
+                      onChange={(e) => setCatNameDraft(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-field"
+                      className="block text-xs font-semibold text-[#181715]"
                     >
-                      {DELIVERY_OPTIONS.map((opt) => {
-                        const active = opt.id === deliveryMode;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setDeliveryMode(opt.id)}
-                            className={cn(
-                              "rounded-full px-4 py-2 text-xs font-semibold transition-colors",
-                              active
-                                ? "bg-[#19261C] text-white"
-                                : "bg-white text-[#566258] hover:bg-[#ECF1E6] hover:text-[#19231B]"
-                            )}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                      Телефон или Telegram
+                    </label>
+                    <input
+                      id="contact-field"
+                      name="contact"
+                      type="text"
+                      required
+                      autoComplete="tel"
+                      placeholder="+7 (999) 123-45-67 или @username"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                    />
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="owner-name"
-                        className="block text-xs font-semibold text-[#19231B]"
-                      >
-                        Ваше имя
-                      </label>
-                      <input
-                        id="owner-name"
-                        name="ownerName"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        placeholder="Например, Алина"
-                        value={ownerName}
-                        onChange={(e) => setOwnerName(e.target.value)}
-                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="cat-name"
-                        className="block text-xs font-semibold text-[#19231B]"
-                      >
-                        Кличка главного жильца
-                      </label>
-                      <input
-                        id="cat-name"
-                        name="catName"
-                        type="text"
-                        required
-                        placeholder="Например, Аркадий"
-                        value={catName}
-                        onChange={(e) => setCatName(e.target.value)}
-                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="contact-field"
-                        className="block text-xs font-semibold text-[#19231B]"
-                      >
-                        Телефон или Telegram
-                      </label>
-                      <input
-                        id="contact-field"
-                        name="contact"
-                        type="text"
-                        required
-                        autoComplete="tel"
-                        placeholder="+7 (999) 123-45-67 или @username"
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="comment-field"
-                        className="block text-xs font-semibold text-[#19231B]"
-                      >
-                        Город или пожелание (необязательно)
-                      </label>
-                      <input
-                        id="comment-field"
-                        name="comment"
-                        type="text"
-                        placeholder="Например, Казань, нужна табличка"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
-                      />
-                    </div>
-                  </div>
-
-                  {errorMsg ? (
-                    <div
-                      role="alert"
-                      className="rounded-2xl bg-[#FCECE7] px-4 py-3 text-sm font-medium text-[#9D2E13]"
+                  <div>
+                    <label
+                      htmlFor="comment-field"
+                      className="block text-xs font-semibold text-[#181715]"
                     >
-                      {errorMsg}
-                    </div>
-                  ) : null}
+                      Город или пожелание (необязательно)
+                    </label>
+                    <input
+                      id="comment-field"
+                      name="comment"
+                      type="text"
+                      placeholder="Например, Казань, этаж 7"
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                    />
+                  </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#C6411E] px-7 py-4 text-sm font-semibold text-white transition-all hover:scale-[1.01] hover:bg-[#AA3516] disabled:cursor-not-allowed disabled:opacity-65"
+                {errorMsg ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-[#FCECE7] px-4 py-2.5 text-sm font-medium text-[#9B2D12]"
                   >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Оформляем бронь...
-                      </>
-                    ) : (
-                      <>
-                        {useCartBundle
-                          ? `Забронировать комплект (${formatRub(displayTotal)})`
-                          : `Забронировать ${quoteName(unit.name)} (${formatRub(displayTotal)})`}
-                        <ArrowRight className="h-4 w-4" />
-                      </>
-                    )}
-                  </button>
+                    {errorMsg}
+                  </div>
+                ) : null}
 
-                  <p className="text-center text-xs leading-relaxed text-[#566258]">
-                    Оплата только после согласования деталей · Долями 0% · Возврат 14 дней
-                  </p>
-                </motion.form>
-              )}
-            </AnimatePresence>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9B361C] disabled:opacity-65"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Оформляем бронь...
+                    </>
+                  ) : (
+                    <>
+                      {useCartBundle
+                        ? `Забронировать комплект (${formatRub(displayTotal)})`
+                        : `Забронировать ${quoteName(unit.name)} (${formatRub(displayTotal)})`}
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+
+                <p className="text-center text-xs text-[#5E5B55]">
+                  Бронь держится 24 часа без оплаты · 14 дней тест-драйва · Гарантия 24 месяца
+                </p>
+              </form>
+            )}
           </div>
         </div>
       </div>

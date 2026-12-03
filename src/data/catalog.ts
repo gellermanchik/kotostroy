@@ -100,14 +100,6 @@ export const BATCH_META = {
   charityPerTowerRub: 300,
 } as const;
 
-export const PRODUCT_CATEGORIES: { id: ProductCategoryId; label: string; count: number }[] = [
-  { id: "all", label: "Весь каталог", count: 11 },
-  { id: "towers", label: "Башни и комплексы", count: 3 },
-  { id: "wall", label: "Настенные маршруты", count: 3 },
-  { id: "floor", label: "Лежанки и капсулы", count: 2 },
-  { id: "care", label: "Сменные блоки и подписка", count: 3 },
-];
-
 export const CATALOG_UNITS: CatalogUnit[] = [
   {
     id: "studio-m1",
@@ -358,8 +350,8 @@ export const ALL_PRODUCTS: CatalogProduct[] = [
       { label: "Гарантия", value: "24 месяца" },
     ],
     finishMode: "both",
-    image: "/images/wall-viaduct.jpg",
-    imageAlt: "Настенный гамак-арка Лоджия с мериносовой подкладкой на светлой стене",
+    image: "/images/wall-loggia.jpg",
+    imageAlt: "Настенный гамак-арка Лоджия с мериносовой подкладкой и рыжим котом",
   },
   {
     id: "wall-prospekt",
@@ -564,6 +556,54 @@ export const ALL_PRODUCTS: CatalogProduct[] = [
   },
 ];
 
+export interface StudioFinishPreset {
+  id: "birch-oat" | "walnut-graphite" | "oak-terracotta";
+  label: string;
+  shortLabel: string;
+  woodFinish: WoodFinishId;
+  feltColor: FeltColorId;
+  woodHex: string;
+  feltHex: string;
+  image: string;
+  imageAlt: string;
+}
+
+export const STUDIO_FINISH_PRESETS: StudioFinishPreset[] = [
+  {
+    id: "birch-oat",
+    label: "Натуральная берёза · Овсяный войлок",
+    shortLabel: "Берёза · Овсяный",
+    woodFinish: "birch",
+    feltColor: "oat",
+    woodHex: "#DFC59F",
+    feltHex: "#E7DEC8",
+    image: "/images/studio-birch.jpg",
+    imageAlt: "Флагманская башня Котострой из натуральной берёзы с овсяным войлоком и британским котом",
+  },
+  {
+    id: "walnut-graphite",
+    label: "Дымчатый орех · Графит",
+    shortLabel: "Орех · Графит",
+    woodFinish: "walnut",
+    feltColor: "graphite",
+    woodHex: "#5C402D",
+    feltHex: "#3A3D42",
+    image: "/images/studio-walnut.jpg",
+    imageAlt: "Флагманская башня Котострой из дымчатого ореха с графитовым войлоком и британским котом",
+  },
+  {
+    id: "oak-terracotta",
+    label: "Белёный дуб · Терракота",
+    shortLabel: "Дуб · Терракота",
+    woodFinish: "oak",
+    feltColor: "terracotta",
+    woodHex: "#E4DAC8",
+    feltHex: "#B84426",
+    image: "/images/studio-oak.jpg",
+    imageAlt: "Флагманская башня Котострой из белёного дуба с терракотовым войлоком и британским котом",
+  },
+];
+
 export const WOOD_FINISHES: WoodFinish[] = [
   {
     id: "birch",
@@ -657,22 +697,30 @@ export function quoteName(name: string): string {
   return name.includes("«") ? name : `«${name}»`;
 }
 
+export function isFreeDeliveryCart(items: { productId: ProductId }[]): boolean {
+  return items.length > 0 && items.every((item) => item.productId === "care-subscription");
+}
+
 export function computeDeliveryCost(
   deliveryMode: DeliveryMode,
-  discountedItemsSubtotal: number
+  discountedItemsSubtotal: number,
+  freeDelivery = false
 ): number {
-  if (deliveryMode === "showroom") return 0;
+  if (deliveryMode === "showroom" || freeDelivery) return 0;
   if (deliveryMode === "sdek") return 900;
   return discountedItemsSubtotal >= 19000 ? 0 : 590;
 }
 
 export function describeDeliveryLine(
   deliveryMode: DeliveryMode,
-  discountedItemsSubtotal: number
+  discountedItemsSubtotal: number,
+  freeDelivery = false
 ): string {
-  const cost = computeDeliveryCost(deliveryMode, discountedItemsSubtotal);
+  const cost = computeDeliveryCost(deliveryMode, discountedItemsSubtotal, freeDelivery);
   if (deliveryMode === "showroom") return "Самовывоз (Хлебозавод №9) · бесплатно";
-  if (deliveryMode === "sdek") return "Доставка СДЭК по РФ · 900 ₽";
+  if (deliveryMode === "sdek") {
+    return cost === 0 ? "Доставка СДЭК по РФ · бесплатно (клуб)" : "Доставка СДЭК по РФ · 900 ₽";
+  }
   return cost === 0 ? "Курьер по Москве и МО · бесплатно" : "Курьер по Москве и МО · 590 ₽";
 }
 
