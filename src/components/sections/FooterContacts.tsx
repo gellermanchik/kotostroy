@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { scrollToSection } from "@/lib/scroll";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
@@ -155,15 +154,7 @@ export function FooterContacts() {
 
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/12 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
           <p>© 2026 котострой. ИП Громов М.А. · ИНН 771504829104 · Собственный цех в Москве.</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span>Все коты одобрили, кроме тех, кто пока живёт в коробке.</span>
-            <Link
-              href="/crm"
-              className="border-b border-white/25 pb-0.5 text-white/65 transition-colors hover:border-white hover:text-white"
-            >
-              Мини-CRM лидов →
-            </Link>
-          </div>
+          <p>Все коты одобрили, кроме тех, кто пока живёт в коробке.</p>
         </div>
       </div>
     </footer>

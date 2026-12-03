@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -447,7 +446,7 @@ export function ContractSection() {
                     </div>
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-5">
+                  <div className="mt-7">
                     <button
                       type="button"
                       onClick={resetForm}
@@ -456,14 +455,6 @@ export function ContractSection() {
                       <RotateCcw className="h-3.5 w-3.5" />
                       Оформить ещё одну бронь
                     </button>
-
-                    <Link
-                      href="/crm"
-                      className="inline-flex items-center gap-1.5 border-b border-[#B84426] pb-0.5 text-xs font-semibold text-[#B84426] transition-colors hover:text-[#141311]"
-                    >
-                      Посмотреть заявку в мини-CRM
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
                   </div>
                 </div>
               ) : (

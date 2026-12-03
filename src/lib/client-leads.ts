@@ -133,7 +133,11 @@ let cachedLeads: LeadRecord[] = SEED_LEADS;
 const listeners = new Set<() => void>();
 
 function isBrowser(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  try {
+    return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  } catch {
+    return false;
+  }
 }
 
 function notifyListeners(): void {
@@ -242,11 +246,17 @@ export function submitClientLead(
         ? "ВОПРОС"
         : "ЛОТ";
 
+  let leadId = `lead-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      leadId = crypto.randomUUID();
+    }
+  } catch {
+    // Fallback ID on non-secure file:// contexts
+  }
+
   const lead: LeadRecord = {
-    id:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `lead-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: leadId,
     requestType: input.requestType,
     lotCode: `${lotPrefix}-04/${String(nextSeq).slice(-2)}`,
     contractNumber: `${prefix}-2026-${String(nextSeq).padStart(4, "0")}`,

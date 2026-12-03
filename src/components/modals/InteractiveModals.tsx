@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
@@ -781,7 +780,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
                 ? "Ждём на Хлебозаводе в павильоне 4 (можно прийти с котом)."
                 : "Поможем с выбором оттенка шпона и подскажем по креплению."}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-5">
+            <div className="mt-5">
               <button
                 type="button"
                 onClick={closeModal}
@@ -789,14 +788,6 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
               >
                 Вернуться на сайт
               </button>
-              <Link
-                href="/crm"
-                onClick={closeModal}
-                className="inline-flex items-center gap-1.5 border-b border-[#B84426] pb-0.5 text-xs font-semibold text-[#B84426] hover:text-[#141311]"
-              >
-                Открыть в мини-CRM
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
             </div>
           </div>
         ) : (
