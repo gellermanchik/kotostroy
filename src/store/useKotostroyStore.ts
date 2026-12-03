@@ -74,9 +74,6 @@ export function buildCartItemKey(
   if (product.finishMode === "none") {
     return sortedAddons ? `${productId}__${sortedAddons}` : productId;
   }
-  if (product.finishMode === "felt") {
-    return sortedAddons ? `${productId}__${felt}__${sortedAddons}` : `${productId}__${felt}`;
-  }
   return sortedAddons
     ? `${productId}__${wood}__${felt}__${sortedAddons}`
     : `${productId}__${wood}__${felt}`;

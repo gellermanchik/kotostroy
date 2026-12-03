@@ -24,15 +24,13 @@ const PRODUCT_ID_VALUES = [
   "penthouse-p3",
   "wall-viaduct",
   "wall-loggia",
-  "wall-prospekt",
   "floor-nisha",
   "window-lounger",
   "care-sisal",
-  "care-felt",
   "care-subscription",
 ] as const;
 
-const ADDON_VALUES = ["brass-plate", "sisal-refill", "apt-engraving"] as const;
+const ADDON_VALUES = ["brass-plate", "sisal-refill"] as const;
 
 const CONTACT_TG_REGEX = /^@[a-zA-Z0-9_]{4,32}$/;
 const CONTACT_PHONE_REGEX = /^(\+7|7|8)?[\s\-()]*\d{3}[\s\-()]*\d{3}[\s\-()]*\d{2}[\s\-()]*\d{2}$/;
@@ -49,7 +47,7 @@ const cartItemSchema = z.object({
   productId: z.enum(PRODUCT_ID_VALUES),
   woodFinish: z.enum(["birch", "walnut", "oak"]),
   feltColor: z.enum(["oat", "graphite", "terracotta"]),
-  addons: z.array(z.enum(ADDON_VALUES)).max(3).optional().default([]),
+  addons: z.array(z.enum(ADDON_VALUES)).max(2).optional().default([]),
   quantity: z.number().int().min(1).max(10),
 });
 
@@ -87,7 +85,7 @@ export const createLeadSchema = z.object({
   unitId: z.enum(["studio-m1", "duplex-d2", "penthouse-p3"]).optional().default("duplex-d2"),
   woodFinish: z.enum(["birch", "walnut", "oak"]).optional().default("birch"),
   feltColor: z.enum(["oat", "graphite", "terracotta"]).optional().default("oat"),
-  addons: z.array(z.enum(ADDON_VALUES)).max(3).default([]),
+  addons: z.array(z.enum(ADDON_VALUES)).max(2).default([]),
   items: z.array(cartItemSchema).max(20).optional().default([]),
   utmSource: utmField("direct"),
   utmMedium: utmField("none"),

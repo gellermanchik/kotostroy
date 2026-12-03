@@ -28,7 +28,7 @@ export const metadata: Metadata = {
       "Гнутая берёзовая фанера 15 мм, мериносовый войлок 6 мм, тест нагрузки до 16 кг и 14 дней тест-драйва дома.",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/images/hero-campaign.jpg", width: 1376, height: 768, alt: "котострой." }],
+    images: [{ url: "/images/hero-editorial.jpg", width: 1376, height: 768, alt: "котострой." }],
   },
 };
 

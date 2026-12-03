@@ -16,12 +16,10 @@ import {
   X,
 } from "lucide-react";
 import {
-  FELT_COLORS,
-  getFeltById,
   getProductById,
-  getWoodById,
+  getProductImage,
   quoteName,
-  WOOD_FINISHES,
+  STUDIO_FINISH_PRESETS,
   type FeltColorId,
   type ProductId,
   type WoodFinishId,
@@ -175,9 +173,12 @@ function ProductQuickViewContent({
   const [tab, setTab] = useState<"specs" | "box" | "whom">("specs");
 
   const product = getProductById(productId);
-  const wood = getWoodById(woodId);
-  const felt = getFeltById(feltId);
   const dolyami = Math.round(product.price / 4);
+  const activePhoto = getProductImage(product.id, woodId);
+  const activePreset =
+    STUDIO_FINISH_PRESETS.find((p) => p.woodFinish === woodId && p.feltColor === feltId) ??
+    STUDIO_FINISH_PRESETS.find((p) => p.woodFinish === woodId) ??
+    STUDIO_FINISH_PRESETS[0];
 
   return (
     <div className="p-6 sm:p-9">
@@ -208,7 +209,7 @@ function ProductQuickViewContent({
         <div className="lg:col-span-6">
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#ECE7DD]">
             <Image
-              src={product.image}
+              src={activePhoto}
               alt={product.imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 440px"
@@ -235,87 +236,52 @@ function ProductQuickViewContent({
               Долями 4 × {formatRub(dolyami)} · {product.deliverySummary}
             </p>
 
-            {product.finishMode !== "none" ? (
-              <div
-                className={cn(
-                  "mt-5 grid gap-5 border-y border-[#141311]/12 py-4",
-                  product.finishMode === "both" ? "sm:grid-cols-2" : "grid-cols-1"
-                )}
-              >
-                {product.finishMode === "both" ? (
-                  <div>
-                    <span className="block text-xs font-semibold text-[#141311]">
-                      Дерево: <span className="font-normal text-[#5C5852]">{wood.name}</span>
-                    </span>
-                    <div className="mt-2.5 flex items-center gap-2.5">
-                      {WOOD_FINISHES.map((w) => {
-                        const active = w.id === woodId;
-                        return (
-                          <button
-                            key={w.id}
-                            type="button"
-                            aria-pressed={active}
-                            aria-label={w.name}
-                            onClick={() => setWoodId(w.id)}
-                            className={cn(
-                              "flex h-8 w-11 items-center justify-center rounded-lg border transition-all",
-                              active
-                                ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2 ring-offset-[#F6F3EC]"
-                                : "border-[#141311]/20 hover:border-[#141311]"
-                            )}
-                            style={{ backgroundColor: w.swatchHex }}
-                          >
-                            {active ? (
-                              <Check
-                                className={cn(
-                                  "h-3.5 w-3.5",
-                                  w.id === "walnut" ? "text-white" : "text-[#141311]"
-                                )}
-                              />
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                <div>
-                  <span className="block text-xs font-semibold text-[#141311]">
-                    Войлок: <span className="font-normal text-[#5C5852]">{felt.name}</span>
-                  </span>
-                  <div className="mt-2.5 flex items-center gap-2.5">
-                    {FELT_COLORS.map((f) => {
-                      const active = f.id === feltId;
-                      return (
-                        <button
-                          key={f.id}
-                          type="button"
-                          aria-pressed={active}
-                          aria-label={f.name}
-                          onClick={() => setFeltId(f.id)}
-                          className={cn(
-                            "flex h-8 w-11 items-center justify-center rounded-lg border transition-all",
-                            active
-                              ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2 ring-offset-[#F6F3EC]"
-                              : "border-[#141311]/20 hover:border-[#141311]"
-                          )}
-                          style={{ backgroundColor: f.swatchHex }}
-                        >
-                          {active ? (
-                            <Check
-                              className={cn(
-                                "h-3.5 w-3.5",
-                                f.id === "oat" ? "text-[#141311]" : "text-white"
-                              )}
-                            />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
+            {product.finishMode === "both" ? (
+              <div className="mt-5 border-y border-[#141311]/12 py-4">
+                <span className="block text-xs font-semibold text-[#141311]">
+                  Отделка:{" "}
+                  <span className="font-normal text-[#5C5852]">{activePreset.label}</span>
+                </span>
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                  {STUDIO_FINISH_PRESETS.map((preset) => {
+                    const active = preset.id === activePreset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setWoodId(preset.woodFinish);
+                          setFeltId(preset.feltColor);
+                        }}
+                        className={cn(
+                          "flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors",
+                          active
+                            ? "border-[#141311] bg-white text-[#141311]"
+                            : "border-[#141311]/15 bg-white/60 text-[#5C5852] hover:border-[#141311]/40"
+                        )}
+                      >
+                        <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
+                          <span
+                            className="h-4 w-4 rounded-sm border border-[#141311]/15"
+                            style={{ backgroundColor: preset.woodHex }}
+                          />
+                          <span
+                            className="h-4 w-4 rounded-sm border border-[#141311]/15"
+                            style={{ backgroundColor: preset.feltHex }}
+                          />
+                        </span>
+                        <span className="truncate">{preset.shortLabel}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+            ) : product.category === "spaces" ? (
+              <p className="mt-4 rounded-xl border border-[#141311]/10 bg-white px-4 py-3 text-xs leading-relaxed text-[#5C5852]">
+                Изготовим в тон вашей башни (берёза, орех или белёный дуб): уточним оттенок и тип
+                стен при подтверждении заказа.
+              </p>
             ) : null}
 
             {/* Clean Underlined Architectural Tabs */}
@@ -432,10 +398,10 @@ function CatQuizContent() {
   const getRecommendation = (): { primaryId: ProductId; pairId: ProductId; reason: string } => {
     if (space === "wall") {
       return {
-        primaryId: "wall-prospekt",
-        pairId: "window-lounger",
+        primaryId: "wall-viaduct",
+        pairId: "wall-loggia",
         reason:
-          "Когда пол занят мебелью и роботом-пылесосом, настенный маршрут «Проспект» переносит всю активность на стену, а шезлонг на подоконник даёт тёплый обзор.",
+          "Когда пол занят мебелью и роботом-пылесосом, настенный мост «Виадук» и гамак «Лоджия» переносят всю активность на стену, а на пару действует скидка 7%.",
       };
     }
     if (weight === "heavy" || weight === "duo") {

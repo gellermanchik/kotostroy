@@ -14,6 +14,7 @@ import {
   getAddonById,
   getFeltById,
   getProductById,
+  getProductImage,
   getUnitById,
   getWoodById,
   isFreeDeliveryCart,
@@ -216,15 +217,13 @@ export function ContractSection() {
                     const finishCaption =
                       product.finishMode === "both"
                         ? `${w.name} · ${f.name}`
-                        : product.finishMode === "felt"
-                          ? f.name
-                          : product.categoryLabel;
+                        : product.categoryLabel;
 
                     return (
                       <div key={item.key} className="flex items-center gap-4 py-4 first:pt-0">
                         <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-[#1E1C19]">
                           <Image
-                            src={product.image}
+                            src={getProductImage(item.productId, item.woodFinish)}
                             alt={product.imageAlt}
                             fill
                             sizes="64px"
@@ -269,7 +268,7 @@ export function ContractSection() {
                   <div className="mt-6 flex items-center gap-4 border-b border-white/12 pb-5">
                     <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#1E1C19]">
                       <Image
-                        src={unit.image}
+                        src={getProductImage(unit.id, woodFinish)}
                         alt={unit.imageAlt}
                         fill
                         sizes="80px"

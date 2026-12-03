@@ -25,7 +25,7 @@ export function HeroSection() {
       {/* Desktop: Full-Bleed Architectural Campaign Photograph */}
       <div className="absolute inset-0 hidden md:block">
         <Image
-          src="/images/hero-campaign.jpg"
+          src="/images/hero-editorial.jpg"
           alt="Архитектурная башня Котострой из гнутой берёзы в солнечном интерьере с британским котом"
           fill
           priority
@@ -48,7 +48,7 @@ export function HeroSection() {
       {/* Mobile (<768px): Unobstructed Architectural Portrait Framing above Typography (Zero Text on Cat) */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#1E1C19] md:hidden">
         <Image
-          src="/images/hero-campaign.jpg"
+          src="/images/hero-editorial.jpg"
           alt="Архитектурная башня Котострой из гнутой берёзы в солнечном интерьере с британским котом"
           fill
           priority

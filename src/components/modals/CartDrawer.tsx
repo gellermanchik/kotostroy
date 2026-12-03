@@ -11,6 +11,7 @@ import {
   getAddonById,
   getFeltById,
   getProductById,
+  getProductImage,
   getWoodById,
 } from "@/data/catalog";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
@@ -191,15 +192,13 @@ export function CartDrawer() {
                     const finishCaption =
                       product.finishMode === "both"
                         ? `${wood.name} · ${felt.name}`
-                        : product.finishMode === "felt"
-                          ? felt.name
-                          : product.categoryLabel;
+                        : product.categoryLabel;
 
                     return (
                       <li key={item.key} className="flex gap-4 py-5 first:pt-0">
                         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#ECE7DD]">
                           <Image
-                            src={product.image}
+                            src={getProductImage(item.productId, item.woodFinish)}
                             alt={product.imageAlt}
                             fill
                             sizes="80px"
