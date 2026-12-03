@@ -151,7 +151,7 @@ export function RealityCheckSection() {
           </div>
 
           <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/92 px-4 py-1.5 text-xs font-semibold text-[#19231B] backdrop-blur-sm sm:left-6 sm:top-6">
-            Плюш из зоомагазина · 6 900 ₽
+            Плюш из зоомагазина · 8 900 ₽
           </span>
           <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-[#C6411E] px-4 py-1.5 text-xs font-semibold text-white sm:right-6 sm:top-6">
             Котострой · от 5 лет службы
@@ -252,7 +252,7 @@ export function RealityCheckSection() {
 
               <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
                 <motion.div
-                  animate={{ width: `${Math.min(100, (activeTest.impulse / 14) * 100)}%` }}
+                  animate={{ width: `${Math.min(100, (activeTest.impulse / 16) * 100)}%` }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   className="h-full rounded-full bg-[#F2B749]"
                 />

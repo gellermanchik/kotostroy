@@ -24,7 +24,12 @@ export function TrustSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#ECF1E6] px-4 py-1.5 text-xs font-semibold text-[#19261C]">
+              <span>Рейтинг 4,9 из 5 по 318 отзывам</span>
+              <span>·</span>
+              <span>94% котов заселяются в первые 3 дня</span>
+            </div>
+            <h2 className="mt-4 font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
               Жильцы, которые уже приняли свои башни
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#566258] md:text-lg">

@@ -1,8 +1,37 @@
 import { z } from "zod";
-import { computeConfigPrice, type AddonId, type FeltColorId, type UnitId, type WoodFinishId } from "@/data/catalog";
+import {
+  computeBundleTotals,
+  computeConfigPrice,
+  computeDeliveryCost,
+  type AddonId,
+  type DeliveryMode,
+  type FeltColorId,
+  type ProductId,
+  type UnitId,
+  type WoodFinishId,
+} from "@/data/catalog";
 
 export const LEAD_STATUSES = ["new", "confirmed", "workshop", "settled"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export const REQUEST_TYPES = ["order", "showroom", "callback"] as const;
+export type RequestType = (typeof REQUEST_TYPES)[number];
+
+const PRODUCT_ID_VALUES = [
+  "studio-m1",
+  "duplex-d2",
+  "penthouse-p3",
+  "wall-viaduct",
+  "wall-loggia",
+  "wall-prospekt",
+  "floor-nisha",
+  "window-lounger",
+  "care-sisal",
+  "care-felt",
+  "care-subscription",
+] as const;
+
+const ADDON_VALUES = ["brass-plate", "sisal-refill", "apt-engraving"] as const;
 
 const CONTACT_TG_REGEX = /^@[a-zA-Z0-9_]{4,32}$/;
 const CONTACT_PHONE_REGEX = /^(\+7|7|8)?[\s\-()]*\d{3}[\s\-()]*\d{3}[\s\-()]*\d{2}[\s\-()]*\d{2}$/;
@@ -15,7 +44,16 @@ function utmField(fallback: string) {
     .catch(fallback);
 }
 
+const cartItemSchema = z.object({
+  productId: z.enum(PRODUCT_ID_VALUES),
+  woodFinish: z.enum(["birch", "walnut", "oak"]),
+  feltColor: z.enum(["oat", "graphite", "terracotta"]),
+  addons: z.array(z.enum(ADDON_VALUES)).max(3).optional().default([]),
+  quantity: z.number().int().min(1).max(10),
+});
+
 export const createLeadSchema = z.object({
+  requestType: z.enum(REQUEST_TYPES).optional().default("order"),
   ownerName: z
     .string()
     .trim()
@@ -37,10 +75,19 @@ export const createLeadSchema = z.object({
       (val) => CONTACT_TG_REGEX.test(val) || CONTACT_PHONE_REGEX.test(val),
       "Формат: +7 (999) 000-00-00 или @username"
     ),
-  unitId: z.enum(["studio-m1", "duplex-d2", "penthouse-p3"]),
-  woodFinish: z.enum(["birch", "walnut", "oak"]),
-  feltColor: z.enum(["oat", "graphite", "terracotta"]),
-  addons: z.array(z.enum(["brass-plate", "sisal-refill", "apt-engraving"])).max(3).default([]),
+  deliveryMode: z.enum(["moscow", "sdek", "showroom"]).optional().default("moscow"),
+  comment: z
+    .string()
+    .trim()
+    .max(300, "Комментарий до 300 символов")
+    .optional()
+    .default("")
+    .transform((val) => val.replace(/[\x00-\x1F\x7F]/g, " ").trim()),
+  unitId: z.enum(["studio-m1", "duplex-d2", "penthouse-p3"]).optional().default("duplex-d2"),
+  woodFinish: z.enum(["birch", "walnut", "oak"]).optional().default("walnut"),
+  feltColor: z.enum(["oat", "graphite", "terracotta"]).optional().default("graphite"),
+  addons: z.array(z.enum(ADDON_VALUES)).max(3).default([]),
+  items: z.array(cartItemSchema).max(20).optional().default([]),
   utmSource: utmField("direct"),
   utmMedium: utmField("none"),
   utmCampaign: utmField("party04"),
@@ -49,18 +96,33 @@ export const createLeadSchema = z.object({
 
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
 
+export interface LeadItemSnapshot {
+  productId: ProductId;
+  woodFinish: WoodFinishId;
+  feltColor: FeltColorId;
+  addons: AddonId[];
+  quantity: number;
+}
+
 export interface LeadRecord {
   id: string;
+  requestType: RequestType;
   lotCode: string;
   contractNumber: string;
   createdAt: string;
   ownerName: string;
   catName: string;
   contact: string;
+  deliveryMode: DeliveryMode;
+  comment: string;
   unitId: UnitId;
   woodFinish: WoodFinishId;
   feltColor: FeltColorId;
   addons: AddonId[];
+  items: LeadItemSnapshot[];
+  itemsSubtotal: number;
+  discountRub: number;
+  deliveryCostRub: number;
   totalPrice: number;
   status: LeadStatus;
   utmSource: string;
@@ -68,6 +130,31 @@ export interface LeadRecord {
   utmCampaign: string;
 }
 
-export function calculateAuthoritativeTotal(unitId: UnitId, addons: AddonId[]): number {
-  return computeConfigPrice(unitId, addons);
+export function calculateAuthoritativeOrder(input: CreateLeadInput): {
+  itemsSubtotal: number;
+  discountRub: number;
+  deliveryCostRub: number;
+  totalPrice: number;
+} {
+  if (input.requestType !== "order") {
+    return { itemsSubtotal: 0, discountRub: 0, deliveryCostRub: 0, totalPrice: 0 };
+  }
+  if (input.items.length > 0) {
+    const totals = computeBundleTotals(input.items);
+    const deliveryCostRub = computeDeliveryCost(input.deliveryMode, totals.finalTotal);
+    return {
+      itemsSubtotal: totals.finalTotal,
+      discountRub: totals.discountRub,
+      deliveryCostRub,
+      totalPrice: totals.finalTotal + deliveryCostRub,
+    };
+  }
+  const itemsSubtotal = computeConfigPrice(input.unitId, input.addons);
+  const deliveryCostRub = computeDeliveryCost(input.deliveryMode, itemsSubtotal);
+  return {
+    itemsSubtotal,
+    discountRub: 0,
+    deliveryCostRub,
+    totalPrice: itemsSubtotal + deliveryCostRub,
+  };
 }

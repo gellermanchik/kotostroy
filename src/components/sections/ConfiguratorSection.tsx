@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import {
   CATALOG_ADDONS,
   computeConfigPrice,
@@ -37,6 +37,8 @@ export function ConfiguratorSection() {
   const setWoodFinish = useKotostroyStore((s) => s.setWoodFinish);
   const setFeltColor = useKotostroyStore((s) => s.setFeltColor);
   const toggleAddon = useKotostroyStore((s) => s.toggleAddon);
+  const addToCart = useKotostroyStore((s) => s.addToCart);
+  const setCheckoutSource = useKotostroyStore((s) => s.setCheckoutSource);
 
   const { scrollTo } = useSmoothScroll();
 
@@ -44,6 +46,7 @@ export function ConfiguratorSection() {
   const wood = getWoodById(woodFinish);
   const felt = getFeltById(feltColor);
   const total = computeConfigPrice(unitId, addons);
+  const dolyami = Math.round(total / 4);
 
   return (
     <section id="configurator" className="scroll-mt-24 bg-[#F6F2EA] py-20 md:py-28">
@@ -156,7 +159,7 @@ export function ConfiguratorSection() {
                   Высота {unit.heightCm} см
                 </span>
                 <span className="rounded-full bg-[#19261C]/90 px-3.5 py-1.5 text-xs font-semibold text-[#FFFDF9] backdrop-blur-sm">
-                  Вес {unit.weightKg} · тест 14 кг
+                  Вес {unit.weightKg} · тест {unit.loadKg} кг
                 </span>
               </div>
             </div>
@@ -300,7 +303,12 @@ export function ConfiguratorSection() {
 
             <div className="mt-7 border-t border-black/10 pt-5">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm text-[#566258]">Итого</span>
+                <div>
+                  <span className="block text-sm text-[#566258]">Итого</span>
+                  <span className="text-[11px] text-[#566258]">
+                    Долями 4 × {formatRub(dolyami)}
+                  </span>
+                </div>
                 <NumberDisplay
                   value={total}
                   kind="rub"
@@ -308,14 +316,34 @@ export function ConfiguratorSection() {
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => scrollTo("#order", -76)}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6411E] px-6 py-4 text-sm font-semibold text-white transition-all hover:scale-[1.02] hover:bg-[#AA3516]"
-              >
-                Забронировать эту башню
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    addToCart(unitId, {
+                      woodFinish,
+                      feltColor,
+                      addons,
+                      openDrawer: true,
+                    })
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#19261C] px-5 py-3.5 text-xs font-semibold text-white transition-all hover:bg-[#243628]"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  В комплект (-7%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckoutSource("configurator");
+                    scrollTo("#order", -76);
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6411E] px-5 py-3.5 text-xs font-semibold text-white transition-all hover:scale-[1.02] hover:bg-[#AA3516]"
+                >
+                  Забронировать
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
               <p className="mt-2.5 text-center text-xs text-[#566258]">
                 Без предоплаты сейчас · 14 дней тест-драйва дома
               </p>

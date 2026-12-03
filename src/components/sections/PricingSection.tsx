@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { BATCH_META, CATALOG_UNITS, type UnitId } from "@/data/catalog";
+import { PAYMENT_AND_DELIVERY_PERKS } from "@/data/brand-content";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
@@ -18,27 +19,29 @@ const HORIZONS = [
   { years: 5, label: "5 лет", plushCount: 5, refills: 2 },
 ] as const;
 
-const PLUSH_UNIT_PRICE = 6900;
-const SISAL_REFILL_PRICE = 1400;
-const BASE_TOWER_PRICE = 16900;
+const PLUSH_UNIT_PRICE = 8900;
+const SISAL_REFILL_PRICE = 1900;
+const BASE_TOWER_PRICE = 21900;
 
 function formatPlushCaption(n: number): string {
-  if (n === 1) return `1 плюшевый столб в год за ${formatRub(PLUSH_UNIT_PRICE)}.`;
+  if (n === 1) return `1 плюшевый комплекс за год по ${formatRub(PLUSH_UNIT_PRICE)}.`;
   if (n >= 2 && n <= 4) {
-    return `${n} плюшевых столба и ${n} выноса к контейнеру по ${formatRub(PLUSH_UNIT_PRICE)}.`;
+    return `${n} плюшевых комплекса и ${n} выноса к контейнеру по ${formatRub(PLUSH_UNIT_PRICE)}.`;
   }
-  return `${n} плюшевых столбов и ${n} выносов к контейнеру по ${formatRub(PLUSH_UNIT_PRICE)}.`;
+  return `${n} плюшевых комплексов и ${n} выносов к контейнеру по ${formatRub(PLUSH_UNIT_PRICE)}.`;
 }
 
 function pluralRefills(n: number): string {
   if (n === 0) return "Базовый блок сизаля без замен";
-  if (n === 1) return "Дуплекс Д-2 + 1 сменный блок сизаля";
-  return `Дуплекс Д-2 + ${n} сменных блока сизаля`;
+  if (n === 1) return "Дуплекс Д-2 + 1 сменная колонна сизаля";
+  return `Дуплекс Д-2 + ${n} сменные колонны сизаля`;
 }
 
 export function PricingSection() {
   const unitId = useKotostroyStore((s) => s.unitId);
   const setUnitId = useKotostroyStore((s) => s.setUnitId);
+  const setCheckoutSource = useKotostroyStore((s) => s.setCheckoutSource);
+  const openModal = useKotostroyStore((s) => s.openModal);
   const { scrollTo } = useSmoothScroll();
   const [years, setYears] = useState<(typeof HORIZONS)[number]["years"]>(3);
 
@@ -50,6 +53,7 @@ export function PricingSection() {
 
   const handleSelectModel = (id: UnitId) => {
     setUnitId(id);
+    setCheckoutSource("configurator");
     scrollTo("#order", -76);
   };
 
@@ -59,11 +63,11 @@ export function PricingSection() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
-              Три модели под любую квартиру и характер
+              Три флагманские башни и честная экономика
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#566258] md:text-lg">
-              Без скрытых доплат за упаковку и сборку: шестигранник, скрытые стяжки и 14 дней
-              тест-драйва дома уже включены в цену.
+              Без скрытых доплат за упаковку и сборку: шестигранник, скрытые стяжки М6, 24 месяца
+              гарантии и 14 дней тест-драйва дома уже включены в цену.
             </p>
           </div>
 
@@ -81,6 +85,7 @@ export function PricingSection() {
           {CATALOG_UNITS.map((unit, idx) => {
             const featured = unit.id === "duplex-d2";
             const selected = unit.id === unitId;
+            const dolyami = Math.round(unit.price / 4);
 
             return (
               <motion.article
@@ -150,10 +155,10 @@ export function PricingSection() {
                   <p
                     className={cn(
                       "mt-1.5 text-xs font-medium",
-                      featured ? "text-white/65" : "text-[#566258]"
+                      featured ? "text-white/70" : "text-[#566258]"
                     )}
                   >
-                    {unit.deliveryMsk}
+                    Долями 4 × {formatRub(dolyami)} · {unit.deliveryMsk}
                   </p>
 
                   <ul className="mt-7 space-y-3 border-t border-current/10 pt-6">
@@ -177,19 +182,33 @@ export function PricingSection() {
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleSelectModel(unit.id)}
-                  className={cn(
-                    "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold transition-all hover:scale-[1.02]",
-                    featured
-                      ? "bg-[#C6411E] text-white hover:bg-[#AA3516]"
-                      : "bg-[#19261C] text-white hover:bg-[#243628]"
-                  )}
-                >
-                  {selected ? "Выбрано · перейти к брони" : `Выбрать «${unit.name}»`}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                <div className="mt-8 space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectModel(unit.id)}
+                    className={cn(
+                      "inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold transition-all hover:scale-[1.02]",
+                      featured
+                        ? "bg-[#C6411E] text-white hover:bg-[#AA3516]"
+                        : "bg-[#19261C] text-white hover:bg-[#243628]"
+                    )}
+                  >
+                    {selected ? "Выбрано · перейти к брони" : `Выбрать «${unit.name}»`}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openModal({ type: "product", productId: unit.id })}
+                    className={cn(
+                      "w-full rounded-full px-4 py-2.5 text-xs font-semibold transition-colors",
+                      featured
+                        ? "text-white/80 hover:bg-white/10 hover:text-white"
+                        : "text-[#566258] hover:bg-[#F6F2EA] hover:text-[#19231B]"
+                    )}
+                  >
+                    Все размеры и комплектация
+                  </button>
+                </div>
               </motion.article>
             );
           })}
@@ -210,8 +229,9 @@ export function PricingSection() {
                 <span className="whitespace-nowrap text-[#C6411E]">{horizon.label}</span>
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#566258] sm:text-base">
-                Обычный столб из ДСП служит меньше года и уезжает на помойку. В Котострое вы
-                один раз ставите фанерный каркас и просто меняете сизаль раз в полтора года.
+                Обычный высокий столб из ДСП служит меньше года и уезжает на помойку. В Котострое
+                вы один раз ставите фанерный каркас и просто меняете колонну сизаля раз в полтора
+                года.
               </p>
             </div>
 
@@ -290,13 +310,23 @@ export function PricingSection() {
                     className="mt-2 block font-display text-3xl font-extrabold text-white"
                   />
                   <p className="mt-2 text-xs leading-relaxed text-white/75">
-                    Со 2-го года башня полностью окупает замену плюшевых столбов.
+                    Уже к третьему году башня полностью окупает покупку новых плюшевых столбов.
                   </p>
                 </>
               )}
             </div>
           </div>
         </motion.div>
+
+        {/* Payment, Delivery & Guarantee detail strip */}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PAYMENT_AND_DELIVERY_PERKS.map((perk) => (
+            <div key={perk.title} className="rounded-[24px] bg-white/85 p-5">
+              <h4 className="font-display text-sm font-bold text-[#19231B]">{perk.title}</h4>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#566258]">{perk.detail}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

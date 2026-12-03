@@ -13,10 +13,12 @@ if (typeof window !== "undefined") {
 
 interface SmoothScrollContextValue {
   scrollTo: (target: string | HTMLElement | number, offset?: number) => void;
+  setScrollLocked: (locked: boolean) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollTo: () => undefined,
+  setScrollLocked: () => undefined,
 });
 
 export function useSmoothScroll() {
@@ -86,12 +88,28 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();
       lenisRef.current = null;
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
+  }, []);
+
+  const setScrollLocked = useCallback((locked: boolean) => {
+    if (typeof document === "undefined") return;
+    if (locked) {
+      lenisRef.current?.stop();
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    } else {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    }
   }, []);
 
   const scrollTo = useCallback((target: string | HTMLElement | number, offset = -76) => {
     const lenis = lenisRef.current;
     if (lenis) {
+      lenis.start();
       lenis.resize();
       ScrollTrigger.refresh();
       lenis.scrollTo(target, { offset, duration: 1.05 });
@@ -113,7 +131,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollContext.Provider value={{ scrollTo }}>
+      <SmoothScrollContext.Provider value={{ scrollTo, setScrollLocked }}>
         {children}
       </SmoothScrollContext.Provider>
     </MotionConfig>

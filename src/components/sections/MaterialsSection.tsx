@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
+import { Award } from "lucide-react";
+import { useKotostroyStore } from "@/store/useKotostroyStore";
 import { cn } from "@/lib/cn";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -52,20 +54,32 @@ const MATERIAL_CHAPTERS = [
 
 export function MaterialsSection() {
   const [activeId, setActiveId] = useState<(typeof MATERIAL_CHAPTERS)[number]["id"]>("plywood");
+  const openModal = useKotostroyStore((s) => s.openModal);
   const activeChapter =
     MATERIAL_CHAPTERS.find((item) => item.id === activeId) ?? MATERIAL_CHAPTERS[0];
 
   return (
     <section id="materials" className="scroll-mt-24 bg-[#19261C] py-20 text-[#FFFDF9] md:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">
-            Материалы, которые хочется потрогать руками
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-white/72 md:text-lg">
-            Мы отказались от всего, что делает кошачью мебель дешёвой: картонных труб, синтетического
-            меха и едкого клея. Нажмите на любой материал, чтобы рассмотреть его ближе.
-          </p>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">
+              Материалы, которые хочется потрогать руками
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-white/75 md:text-lg">
+              Мы отказались от всего, что делает кошачью мебель дешёвой: картонных труб,
+              синтетического меха и едкого клея. Нажмите на любой материал, чтобы рассмотреть его
+              ближе.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openModal({ type: "certificates" })}
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white/10 px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 md:self-auto"
+          >
+            <Award className="h-4 w-4 text-[#F2B749]" />
+            Сертификаты E0.5 и EN 71-3
+          </button>
         </div>
 
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-12">

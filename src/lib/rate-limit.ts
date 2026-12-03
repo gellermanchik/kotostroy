@@ -20,7 +20,7 @@ function getBuckets(): Map<string, RateBucket> {
 }
 
 export function getClientIp(request: NextRequest): string {
-  if (process.env.TRUST_PROXY === "1") {
+  if (process.env.TRUST_PROXY === "1" || process.env.VERCEL === "1") {
     const vercelIp = request.headers.get("x-vercel-forwarded-for");
     if (vercelIp) return vercelIp.split(",")[0]?.trim() || "proxy";
     const realIp = request.headers.get("x-real-ip");
