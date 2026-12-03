@@ -1,8 +1,25 @@
-# КОТОСТРОЙ: Product Context
+# Котострой
 
-- Register: brand
-- Product Purpose: Architectural cat towers crafted from 15 mm bent birch plywood, 6 mm merino wool felt, and 8 mm sisal rope, pitched with deadpan Moscow luxury real-estate developer aesthetics for a university Digital Marketing (AIDA) showcase.
-- Users: Design-conscious Russian cat owners tired of wobbly beige plush pet-store scratching posts; secondary showcase audience is university classmates and a Digital Marketing professor inspecting AIDA conversion flow, live CRM lead intake, and 2026 Yandex Direct economics.
-- Brand Voice: Dry, deadpan architectural developer precision. Concrete dimensions, weights, materials, and assembly minutes. Zero AI slop clichés, zero em dashes, zero exclamation spam.
-- Anti-References: Generic dark-slate SaaS templates with purple/cyan gradients, identical 3-column icon-in-box grids, fake resetting countdown timers, cartoonish pet-store paw prints.
-- Strategic Principles: Real tactile product photography + crisp CAD elevations + interactive micro-commitments (configurator -> DDU thermal receipt -> live CRM).
+Одностраничный лендинг архитектурных башен для котов из гнутой берёзовой фанеры 15 мм и мериносового войлока 6 мм.
+
+## Позиционирование и AIDA-воронка
+
+1. Attention: полноэкранный фото-герой с живым скролл-параллаксом и тёмно-лесной бегущей строкой преимуществ.
+2. Interest: интерактивный подбор модели по характеру кота, выбор оттенка дерева, цвета войлока и дополнений с мгновенным расчётом цены.
+3. Desire: сравнение гостиной «До / После» с ползунком, испытание прыжком до 14 кг, макро-разбор материалов, три ценовых тарифа с честным калькулятором владения на 1, 3 и 5 лет, отзывы жильцов с фильтром по породам и честный ответ про картонную коробку + FAQ.
+4. Action: 4 шага переезда, форма бронирования без предоплаты с сохранением заявок через `/api/leads` и шоурум на Хлебозаводе.
+
+## Каталог моделей
+
+| Модель | Высота | Вес | Цена |
+| --- | --- | --- | --- |
+| Студия М-1 | 68 см | 8,4 кг | 11 900 ₽ |
+| Дуплекс Д-2 | 112 см | 13,2 кг | 16 900 ₽ |
+| Пентхаус П-3 | 154 см | 18,6 кг | 23 900 ₽ |
+
+## Стек и команды
+
+- Next.js 16 App Router, React 19, TypeScript 5.9, Tailwind CSS v4
+- Motion, GSAP ScrollTrigger, Lenis, NumberFlow, Zustand 5, Zod 4
+- Проверка: `npm run typecheck && npm run lint && npm run build`
+- Запуск: `npm run start` (порт `3000`)

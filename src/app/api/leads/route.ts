@@ -1,21 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createLeadSchema } from "@/lib/lead-schema";
-import { createLead, listLeads } from "@/lib/leads-store";
+import { createLead } from "@/lib/leads-store";
 import { checkRateLimit, getClientIp, readBodyLimited } from "@/lib/rate-limit";
 
 const MAX_BODY_BYTES = 8192;
-
-export async function GET() {
-  try {
-    const payload = await listLeads();
-    return NextResponse.json(payload, {
-      status: 200,
-      headers: { "Cache-Control": "no-store" },
-    });
-  } catch {
-    return NextResponse.json({ error: "Не удалось загрузить заявки" }, { status: 500 });
-  }
-}
 
 export async function POST(request: NextRequest) {
   const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();

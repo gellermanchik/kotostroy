@@ -5,107 +5,12 @@ import {
   calculateAuthoritativeTotal,
   type CreateLeadInput,
   type LeadRecord,
-  type LeadsSummary,
-  type LeadStatus,
 } from "./lead-schema";
 
-export type StorageMode = "file" | "memory";
+type StorageMode = "file" | "memory";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const LEADS_FILE = path.join(DATA_DIR, "leads.json");
-
-const SEED_LEADS: LeadRecord[] = [
-  {
-    id: "seed-001",
-    lotCode: "КС-04-33",
-    contractNumber: "ДДУ-2026-0433",
-    createdAt: "2026-12-02T09:14:00.000Z",
-    ownerName: "Елена Ковалёва",
-    catName: "Аркадий",
-    contact: "@elena_kovaleva",
-    unitId: "duplex-d2",
-    woodFinish: "walnut",
-    feltColor: "graphite",
-    addons: ["brass-plate"],
-    totalPrice: 18100,
-    status: "settled",
-    utmSource: "yandex_search",
-    utmMedium: "cpc",
-    utmCampaign: "party04_search",
-  },
-  {
-    id: "seed-002",
-    lotCode: "КС-04-34",
-    contractNumber: "ДДУ-2026-0434",
-    createdAt: "2026-12-02T11:42:00.000Z",
-    ownerName: "Дмитрий Соколов",
-    catName: "Генрих (11 кг)",
-    contact: "+7 (921) 540-18-92",
-    unitId: "penthouse-p3",
-    woodFinish: "oak",
-    feltColor: "oat",
-    addons: ["sisal-refill"],
-    totalPrice: 25300,
-    status: "workshop",
-    utmSource: "yandex_search",
-    utmMedium: "cpc",
-    utmCampaign: "party04_mainecoon",
-  },
-  {
-    id: "seed-003",
-    lotCode: "КС-04-35",
-    contractNumber: "ДДУ-2026-0435",
-    createdAt: "2026-12-02T14:05:00.000Z",
-    ownerName: "Алина Морозова",
-    catName: "Марта",
-    contact: "@alina_m_ekb",
-    unitId: "studio-m1",
-    woodFinish: "birch",
-    feltColor: "terracotta",
-    addons: [],
-    totalPrice: 11900,
-    status: "confirmed",
-    utmSource: "telegram",
-    utmMedium: "cpc",
-    utmCampaign: "party04_interior",
-  },
-  {
-    id: "seed-004",
-    lotCode: "КС-04-36",
-    contractNumber: "ДДУ-2026-0436",
-    createdAt: "2026-12-02T16:28:00.000Z",
-    ownerName: "Игорь Петров",
-    catName: "Кефир",
-    contact: "@igor_basmanny",
-    unitId: "duplex-d2",
-    woodFinish: "birch",
-    feltColor: "oat",
-    addons: ["brass-plate", "apt-engraving"],
-    totalPrice: 19000,
-    status: "confirmed",
-    utmSource: "vk_clips",
-    utmMedium: "cpc",
-    utmCampaign: "party04_video",
-  },
-  {
-    id: "seed-005",
-    lotCode: "КС-04-37",
-    contractNumber: "ДДУ-2026-0437",
-    createdAt: "2026-12-02T18:51:00.000Z",
-    ownerName: "Ольга Волкова",
-    catName: "Шпрот и Пломбир",
-    contact: "+7 (917) 304-77-11",
-    unitId: "penthouse-p3",
-    woodFinish: "walnut",
-    feltColor: "terracotta",
-    addons: ["brass-plate"],
-    totalPrice: 25100,
-    status: "new",
-    utmSource: "yandex_rsya",
-    utmMedium: "cpc",
-    utmCampaign: "party04_retarg",
-  },
-];
 
 const MAX_LEADS = 500;
 
@@ -155,7 +60,7 @@ async function persistLeads(leads: LeadRecord[]): Promise<void> {
 
 async function loadLeads(): Promise<LeadRecord[]> {
   if (getStorageMode() === "memory") {
-    globalForLeads.__kotostroyLeads ??= [...SEED_LEADS];
+    globalForLeads.__kotostroyLeads ??= [];
     return globalForLeads.__kotostroyLeads;
   }
 
@@ -169,67 +74,32 @@ async function loadLeads(): Promise<LeadRecord[]> {
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code === "ENOENT") {
-      globalForLeads.__kotostroyLeads ??= [...SEED_LEADS];
+      globalForLeads.__kotostroyLeads ??= [];
       return globalForLeads.__kotostroyLeads;
     }
     if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
       setStorageMode("memory");
-      globalForLeads.__kotostroyLeads ??= [...SEED_LEADS];
+      globalForLeads.__kotostroyLeads ??= [];
       return globalForLeads.__kotostroyLeads;
     }
   }
 
-  globalForLeads.__kotostroyLeads ??= [...SEED_LEADS];
+  globalForLeads.__kotostroyLeads ??= [];
   return globalForLeads.__kotostroyLeads;
-}
-
-export function buildLeadsSummary(leads: LeadRecord[]): LeadsSummary {
-  const byStatus: Record<LeadStatus, number> = {
-    new: 0,
-    confirmed: 0,
-    workshop: 0,
-    settled: 0,
-  };
-  let totalRevenue = 0;
-
-  for (const lead of leads) {
-    byStatus[lead.status] += 1;
-    totalRevenue += lead.totalPrice;
-  }
-
-  return {
-    totalCount: leads.length,
-    totalRevenue,
-    byStatus,
-  };
-}
-
-export async function listLeads(): Promise<{
-  leads: LeadRecord[];
-  summary: LeadsSummary;
-  storageMode: StorageMode;
-}> {
-  const leads = await loadLeads();
-  const sorted = [...leads].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-  return {
-    leads: sorted,
-    summary: buildLeadsSummary(sorted),
-    storageMode: getStorageMode(),
-  };
 }
 
 export async function createLead(input: CreateLeadInput): Promise<LeadRecord> {
   return enqueueWrite(async () => {
     const existing = await loadLeads();
-    const nextLotNumber = 33 + existing.length;
-    const lotStr = String(nextLotNumber).padStart(2, "0");
+    const nextNumber = 38 + existing.length;
+    const seqStr = String(nextNumber).padStart(2, "0");
     const uniqueAddons = Array.from(new Set(input.addons));
     const totalPrice = calculateAuthoritativeTotal(input.unitId, uniqueAddons);
 
     const record: LeadRecord = {
       id: crypto.randomUUID(),
-      lotCode: `КС-04-${lotStr}`,
-      contractNumber: `ДДУ-2026-04${lotStr}`,
+      lotCode: `КС-04-${seqStr}`,
+      contractNumber: `КС-2026-04${seqStr}`,
       createdAt: new Date().toISOString(),
       ownerName: input.ownerName,
       catName: input.catName,
@@ -248,19 +118,5 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRecord> {
     const updated = [record, ...existing].slice(0, MAX_LEADS);
     await persistLeads(updated);
     return record;
-  });
-}
-
-export async function updateLeadStatus(id: string, status: LeadStatus): Promise<LeadRecord | null> {
-  return enqueueWrite(async () => {
-    const existing = await loadLeads();
-    const index = existing.findIndex((item) => item.id === id);
-    if (index === -1) return null;
-
-    const updatedRecord: LeadRecord = { ...existing[index], status };
-    const updated = [...existing];
-    updated[index] = updatedRecord;
-    await persistLeads(updated);
-    return updatedRecord;
   });
 }

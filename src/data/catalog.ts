@@ -110,7 +110,7 @@ export const CATALOG_UNITS: CatalogUnit[] = [
     id: "penthouse-p3",
     code: "ЛОТ П-3",
     name: "Пентхаус П-3",
-    badge: "Флагманский лот",
+    badge: "Флагманская башня",
     price: 23900,
     floors: 3,
     heightCm: 154,

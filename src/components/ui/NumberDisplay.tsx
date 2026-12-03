@@ -35,7 +35,7 @@ export function NumberDisplay({
 
   if (!hydrated) {
     let fallback: string;
-    if (kind === "rub") fallback = formatRub(value);
+    if (kind === "rub") fallback = `${prefix ?? ""}${formatRub(value)}${suffix ?? ""}`;
     else if (kind === "int") fallback = `${prefix ?? ""}${formatInt(value)}${suffix ?? ""}`;
     else if (kind === "pct") fallback = `${prefix ?? ""}${formatDecimal(value, digits)}%`;
     else fallback = `${prefix ?? ""}${formatDecimal(value, digits)}${suffix ?? ""}`;
@@ -48,7 +48,7 @@ export function NumberDisplay({
       <NumberFlow
         value={Math.round(value)}
         locales="ru-RU"
-        suffix=" ₽"
+        suffix={`\u00A0₽${suffix ?? ""}`}
         prefix={prefix}
         className={className}
       />

@@ -1,7 +1,26 @@
-# КОТОСТРОЙ: Design System
+# Дизайн-система Котострой (микс 01 + 04)
 
-- Theme Scene: Sunlit Moscow architectural showroom and printed project monograph in warm daylight.
-- Color Strategy: Restrained warm architectural surfaces (`#F4F1EA` plaster, `#FAF8F4` elevated sheet, `#E9E3D7` sunk plaster) + graphite ink (`#17181A`, muted `#52555A`) + 1px drafting grid (`#D5CEC0`) + one committed terracotta-vermilion developer stamp accent (`#C84628`, hover `#A8381E`). Blueprint toggle mode uses `#1B2838` slate blue + `#8CB8E8` CAD linework.
-- Typography: `Unbounded` (display headings), `Golos Text` (Cyrillic body copy, max 68ch), `Martian Mono` (dimensions, sheet markers, tabular prices). Zero banned AI-reflex fonts.
-- Geometry & Elevation: `0px` radius on architectural frames, grids, buttons, and spec tables; `2px` max on inputs and material swatches. Hairline `1px` borders only; no decorative drop shadows or glassmorphism.
-- Motion: Lenis smooth scroll synced to GSAP ScrollTrigger (desktop non-reduced-motion only); Motion (`motion/react`) for discrete interactive transitions with `[0.22, 1, 0.36, 1]` easing (zero spring bounce); pure CSS `grid-template-rows` FAQ accordion and `steps(24)` thermal contract print reveal.
+Визуальное направление объединяет чистую галерейную подачу с крупной фотографией и тёплую живую брендовую интонацию.
+
+## Палитра
+
+- Фон основной (cream): `#FFFDF9`
+- Тёплый фон секций (warm): `#F6F2EA`
+- Мягкий шалфейный фон (sage): `#ECF1E6`
+- Тёмный лесной акцент (forest): `#19261C`
+- Основной текст (ink): `#19231B`
+- Вторичный текст (muted): `#566258`
+- Основной CTA (coral): `#C6411E` (hover `#AA3516`)
+- Тёплый акцент (honey): `#F2B749`
+
+## Типографика
+
+- Заголовки: `Wix Madefor Display` (кириллица, плотный трекинг `-0.03em`)
+- Наборный текст и интерфейс: `Onest` (кириллица)
+- Моноширинные шрифты и технические коды в интерфейсе не используются.
+
+## Геометрия и анимации
+
+- Мягкие скругления карточек: `rounded-[24px]`, `rounded-[28px]`, `rounded-[32px]`, `rounded-[36px]`, кнопки-капсулы `rounded-full`.
+- Плавный скролл через `Lenis` с привязкой к `GSAP ScrollTrigger` и отключением на тач-устройствах и при `prefers-reduced-motion`.
+- Интерактивные переходы через `Motion` (`layoutId`, `AnimatePresence`, мягкий наклон карточек отзывов с выравниванием при наведении, плавный зум макро-фото материалов, живые числа `NumberFlow`).

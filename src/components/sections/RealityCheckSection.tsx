@@ -2,43 +2,36 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { MoveHorizontal } from "lucide-react";
-import { COMPARISON_ROWS, ENGINEERING_SPECS } from "@/data/specs-and-reviews";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { XRaySection } from "@/components/ui/XRaySection";
+import { COMPARISON_ROWS } from "@/data/specs-and-reviews";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
 import { cn } from "@/lib/cn";
 
-const CRASH_TEST_CATS = [
+const JUMP_TESTS = [
   {
     id: "sphynx",
     label: "Сфинкс · 3,8 кг",
-    massKg: 3.8,
-    impulseKg: 5.2,
-    reservePct: 63,
-    comment: "Спокойный заход на полку 68 см. Башня даже не замечает присутствия жильца.",
+    impulse: 5.2,
+    note: "Мягкий заход на полку. Башня даже не замечает присутствия жильца.",
   },
   {
     id: "british",
     label: "Британец · 6,4 кг",
-    massKg: 6.4,
-    impulseKg: 8.9,
-    reservePct: 36,
-    comment: "Боковой прыжок со шкафа на консоль. Пробковые опоры держат сцепление с паркетом.",
+    impulse: 8.9,
+    note: "Уверенный прыжок со шкафа на консоль. Пробковые опоры держат паркет намертво.",
   },
   {
     id: "mainecoon",
     label: "Мейн-кун · 11,2 кг с разбега",
-    massKg: 11.2,
-    impulseKg: 13.6,
-    reservePct: 100,
-    comment: "Предельный вечерний тыгыдык на отметку +1.540. Люфт 0 мм, стакан воды внизу не шевелится.",
+    impulse: 13.6,
+    note: "Вечерний тыгыдык на высоту 154 см. Ноль шатания, стакан воды рядом даже не колышется.",
   },
 ] as const;
 
 export function RealityCheckSection() {
   const [sliderPct, setSliderPct] = useState(50);
-  const [selectedCat, setSelectedCat] = useState<(typeof CRASH_TEST_CATS)[number]["id"]>("mainecoon");
+  const [catTestId, setCatTestId] = useState<(typeof JUMP_TESTS)[number]["id"]>("mainecoon");
   const trackRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
 
@@ -50,187 +43,149 @@ export function RealityCheckSection() {
     setSliderPct(Math.max(4, Math.min(96, Math.round(ratio))));
   }, []);
 
-  const activeTest =
-    CRASH_TEST_CATS.find((c) => c.id === selectedCat) ?? CRASH_TEST_CATS[2];
+  const activeTest = JUMP_TESTS.find((t) => t.id === catTestId) ?? JUMP_TESTS[2];
 
   return (
-    <XRaySection id="reality" xrayKey="reality" className="border-b border-[var(--color-grid)]">
-      <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <SectionHeader
-          sheetCode="ЛИСТ А-03 · ЭКСПЕРТИЗА ОБЪЕКТА"
-          axisMark="ВТОРИЧКА ПРОТИВ НОВОСТРОЙКИ"
-          title="Почему плюшевый столб за 4 500 ₽ обходится дороже."
-          lead="Одна и та же московская гостиная, один и тот же свет из окна. Потяните разделитель, чтобы сравнить типовой столб из зоомагазина и монолит КОТОСТРОЙ."
-        />
+    <section id="reality" className="scroll-mt-24 bg-[#FFFDF9] py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
+              Вы сделали красивый ремонт. Зачем кот живёт в хрущёвке?
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#566258] md:text-lg">
+              Одна и та же гостиная, один и тот же свет из окна. Потяните ползунок и сравните
+              обычный столб из зоомагазина с башней из гнутой фанеры.
+            </p>
+          </div>
 
-        {/* Pixel-aligned Before / After Drag Slider */}
-        <div className="mt-10 border border-[var(--color-ink)] bg-[var(--color-plaster-elevated)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-grid)] px-4 py-3 font-mono text-[11px] uppercase tracking-wider">
-            <span className="text-[var(--color-ink-muted)]">
-              ИНТЕРАКТИВНОЕ СРАВНЕНИЕ В ИНТЕРЬЕРЕ (ТЯНИТЕ ИЛИ НАЖИМАЙТЕ СТРЕЛКИ)
-            </span>
-            <div className="flex items-center gap-1.5">
-              {[
-                { label: "ДО: Плюш", pct: 92 },
-                { label: "50 / 50", pct: 50 },
-                { label: "ПОСЛЕ: КОТОСТРОЙ", pct: 8 },
-              ].map((preset) => (
+          <div
+            role="group"
+            aria-label="Быстрое переключение положения ползунка"
+            className="inline-flex shrink-0 self-start rounded-full bg-[#F6F2EA] p-1 md:self-auto"
+          >
+            {[
+              { label: "Плюш", pct: 90 },
+              { label: "50 / 50", pct: 50 },
+              { label: "Котострой", pct: 10 },
+            ].map((preset) => {
+              const active = Math.abs(sliderPct - preset.pct) <= 4;
+              return (
                 <button
                   key={preset.label}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSliderPct(preset.pct)}
                   className={cn(
-                    "border px-2.5 py-1 text-[10px] transition-colors",
-                    Math.abs(sliderPct - preset.pct) <= 4
-                      ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
-                      : "border-[var(--color-grid-strong)] text-[var(--color-ink-muted)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]"
+                    "rounded-full px-4 py-2 text-xs font-semibold transition-colors",
+                    active ? "bg-[#19261C] text-white" : "text-[#566258] hover:text-[#19231B]"
                   )}
                 >
                   {preset.label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
+
+        {/* Pixel-aligned Before / After Slider */}
+        <div
+          ref={trackRef}
+          role="slider"
+          tabIndex={0}
+          aria-label="Сравнение гостиной до и после установки башни Котострой"
+          aria-valuemin={4}
+          aria-valuemax={96}
+          aria-valuenow={sliderPct}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              setSliderPct((v) => Math.max(4, v - 5));
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              setSliderPct((v) => Math.min(96, v + 5));
+            }
+          }}
+          onPointerDown={(e) => {
+            draggingRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            updateFromClientX(e.clientX);
+          }}
+          onPointerMove={(e) => {
+            if (!draggingRef.current) return;
+            updateFromClientX(e.clientX);
+          }}
+          onPointerUp={(e) => {
+            draggingRef.current = false;
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+          }}
+          onPointerCancel={() => {
+            draggingRef.current = false;
+          }}
+          onLostPointerCapture={() => {
+            draggingRef.current = false;
+          }}
+          className="relative mt-10 aspect-[16/9] w-full cursor-ew-resize select-none overflow-hidden rounded-[32px] bg-[#ECE6DA] touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]"
+        >
+          <Image
+            src="/images/after-kotostroy.jpg"
+            alt="После: светлая гостиная с башней Котострой и британским котом"
+            fill
+            sizes="(max-width: 1200px) 100vw, 1152px"
+            className="pointer-events-none object-cover"
+          />
 
           <div
-            ref={trackRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Сравнение интерьера: слева плюшевый столб из зоомагазина, справа башня КОТОСТРОЙ"
-            aria-valuemin={4}
-            aria-valuemax={96}
-            aria-valuenow={sliderPct}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                setSliderPct((v) => Math.max(4, v - 5));
-              } else if (e.key === "ArrowRight") {
-                e.preventDefault();
-                setSliderPct((v) => Math.min(96, v + 5));
-              }
-            }}
-            onPointerDown={(e) => {
-              draggingRef.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              updateFromClientX(e.clientX);
-            }}
-            onPointerMove={(e) => {
-              if (!draggingRef.current) return;
-              updateFromClientX(e.clientX);
-            }}
-            onPointerUp={(e) => {
-              draggingRef.current = false;
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                e.currentTarget.releasePointerCapture(e.pointerId);
-              }
-            }}
-            onPointerCancel={() => {
-              draggingRef.current = false;
-            }}
-            onLostPointerCapture={() => {
-              draggingRef.current = false;
-            }}
-            className="relative aspect-[16/9] w-full cursor-ew-resize select-none overflow-hidden touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-stamp)]"
+            className="pointer-events-none absolute inset-0"
+            style={{ clipPath: `inset(0 ${100 - sliderPct}% 0 0)` }}
           >
-            {/* Bottom layer: AFTER (КОТОСТРОЙ) */}
             <Image
-              src="/images/after-kotostroy.jpg"
-              alt="После: светлая гостиная с архитектурной башней КОТОСТРОЙ из гнутой фанеры и спокойным британским котом"
+              src="/images/before-plush.jpg"
+              alt="До: та же гостиная со старым плюшевым столбом"
               fill
-              sizes="(max-width: 1380px) 100vw, 1300px"
-              className="pointer-events-none object-cover object-center"
+              sizes="(max-width: 1200px) 100vw, 1152px"
+              className="object-cover"
             />
+          </div>
 
-            {/* Top clipped layer: BEFORE (Plush) */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{ clipPath: `inset(0 ${100 - sliderPct}% 0 0)` }}
-            >
-              <Image
-                src="/images/before-plush.jpg"
-                alt="До: та же гостиная, но со старым бежевым плюшевым столбом из зоомагазина"
-                fill
-                sizes="(max-width: 1380px) 100vw, 1300px"
-                className="object-cover object-center"
-              />
-            </div>
+          <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/92 px-4 py-1.5 text-xs font-semibold text-[#19231B] backdrop-blur-sm sm:left-6 sm:top-6">
+            Плюш из зоомагазина · 6 900 ₽
+          </span>
+          <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-[#C6411E] px-4 py-1.5 text-xs font-semibold text-white sm:right-6 sm:top-6">
+            Котострой · от 5 лет службы
+          </span>
 
-            {/* Corner labels */}
-            <span className="pointer-events-none absolute left-3 top-3 border border-[var(--color-ink)] bg-[var(--color-plaster-elevated)]/95 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink)] sm:left-5 sm:top-5">
-              ДО · ЗООМАГАЗИН (4 500 ₽ / ГОД)
-            </span>
-            <span className="pointer-events-none absolute right-3 top-3 border border-[var(--color-stamp)] bg-[var(--color-stamp)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white sm:right-5 sm:top-5">
-              ПОСЛЕ · КОТОСТРОЙ (ОТ 5 ЛЕТ)
-            </span>
-
-            {/* Vertical divider + tactile handle */}
-            <div
-              className="pointer-events-none absolute inset-y-0 w-[2px] bg-[var(--color-ink)]"
-              style={{ left: `${sliderPct}%` }}
-            >
-              <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-[var(--color-ink)] bg-[var(--color-plaster-elevated)] text-[var(--color-ink)]">
-                <MoveHorizontal className="h-5 w-5" />
-              </div>
+          <div
+            className="pointer-events-none absolute inset-y-0 w-0.5 bg-white"
+            style={{ left: `${sliderPct}%` }}
+          >
+            <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#19231B] shadow-lg">
+              <MoveHorizontal className="h-5 w-5" />
             </div>
           </div>
         </div>
 
-        {/* Comparison ledger table */}
-        <div className="mt-10 overflow-x-auto border border-[var(--color-grid-strong)] bg-[var(--color-plaster-elevated)]">
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-[var(--color-ink)] font-mono text-[11px] uppercase tracking-[0.12em]">
-                <th className="w-[22%] p-4 text-[var(--color-ink-muted)]">Параметр экспертизы</th>
-                <th className="w-[39%] border-l border-[var(--color-grid)] p-4 text-[var(--color-ink-muted)]">
-                  Аварийный фонд · плюш за 4 500 ₽
-                </th>
-                <th className="w-[39%] border-l border-[var(--color-ink)] bg-[var(--color-ink)] p-4 text-[var(--color-plaster-elevated)]">
-                  Монолит · КОТОСТРОЙ из фанеры 15 мм
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-grid)]">
+        {/* Clean visual comparison + interactive jump test */}
+        <div className="mt-12 grid gap-6 lg:grid-cols-12">
+          <div className="rounded-[32px] bg-[#F6F2EA] p-7 sm:p-8 lg:col-span-7">
+            <h3 className="font-display text-xl font-bold text-[#19231B]">
+              Чем фанера 15 мм лучше столба из ДСП
+            </h3>
+            <div className="mt-6 divide-y divide-black/[0.08]">
               {COMPARISON_ROWS.map((row) => (
-                <tr key={row.criterion}>
-                  <td className="p-4 font-medium text-[var(--color-ink)]">{row.criterion}</td>
-                  <td className="border-l border-[var(--color-grid)] p-4 text-[var(--color-ink-muted)]">
-                    {row.petStore}
-                  </td>
-                  <td className="border-l border-[var(--color-grid-strong)] bg-[var(--color-plaster)]/60 p-4 font-medium text-[var(--color-ink)]">
-                    {row.kotostroy}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Engineering dossier + Interactive 14kg Crash-test bench */}
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <div className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-              ИНЖЕНЕРНОЕ ДОСЬЕ · 5 ПРИЧИН УСТОЙЧИВОСТИ
-            </div>
-            <div className="divide-y divide-[var(--color-grid)] border-y border-[var(--color-ink)]">
-              {ENGINEERING_SPECS.map((spec) => (
-                <div
-                  key={spec.code}
-                  className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
-                >
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-stamp-hover)] sm:col-span-2">
-                    {spec.code}
-                  </span>
-                  <div className="sm:col-span-10">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-display text-base font-semibold text-[var(--color-ink)]">
-                        {spec.title}
-                      </h3>
-                      <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-                        {spec.metric}
-                      </span>
-                    </div>
-                    <p className="mt-2 max-w-[64ch] text-sm leading-[1.6] text-[var(--color-ink-muted)]">
-                      {spec.detail}
+                <div key={row.criterion} className="grid gap-3 py-4 sm:grid-cols-2">
+                  <div>
+                    <span className="text-xs font-semibold text-[#635A50]">
+                      {row.criterion} · зоомагазин
+                    </span>
+                    <p className="mt-1 text-sm leading-relaxed text-[#5C554E]">{row.petStore}</p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold text-[#B53817]">Котострой</span>
+                    <p className="mt-1 text-sm font-medium leading-relaxed text-[#19231B]">
+                      {row.kotostroy}
                     </p>
                   </div>
                 </div>
@@ -238,38 +193,37 @@ export function RealityCheckSection() {
             </div>
           </div>
 
-          {/* Interactive Crash-Test Bench */}
-          <div className="flex flex-col justify-between border border-[var(--color-ink)] bg-[var(--color-ink)] p-6 text-[var(--color-plaster-elevated)] sm:p-8 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-[32px] bg-[#19261C] p-7 text-[#FFFDF9] sm:p-8 lg:col-span-5">
             <div>
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-birch)]">
-                <span>СТЕНД ИСПЫТАНИЙ ОТК</span>
-                <span>ПРЕДЕЛ 14,0 КГ</span>
-              </div>
-              <h3 className="mt-3 font-display text-xl font-semibold leading-tight">
-                Проверьте башню массой вашего жильца.
+              <span className="inline-block rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#F2B749]">
+                Испытание прыжком
+              </span>
+              <h3 className="mt-4 font-display text-2xl font-bold leading-snug">
+                Проверьте башню весом вашего кота
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/70">
-                Выберите сценарий посадки, чтобы посмотреть расчётный боковой импульс на стяжки М6 и
-                основание из двойной фанеры.
+                Нажмите на комплекцию питомца, чтобы увидеть боковую нагрузку на скрытые стяжки и
+                двойное основание.
               </p>
 
-              <div className="mt-6 flex flex-col gap-2">
-                {CRASH_TEST_CATS.map((cat) => {
-                  const active = cat.id === selectedCat;
+              <div className="mt-6 flex flex-col gap-2.5">
+                {JUMP_TESTS.map((item) => {
+                  const active = item.id === catTestId;
                   return (
                     <button
-                      key={cat.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => setSelectedCat(cat.id)}
+                      aria-pressed={active}
+                      onClick={() => setCatTestId(item.id)}
                       className={cn(
-                        "flex items-center justify-between border px-4 py-3 text-left font-mono text-xs transition-colors",
+                        "flex items-center justify-between rounded-2xl px-4 py-3.5 text-left text-sm font-medium transition-colors",
                         active
-                          ? "border-[var(--color-stamp)] bg-[var(--color-stamp)] text-white"
-                          : "border-white/20 text-white/80 hover:border-white/50 hover:text-white"
+                          ? "bg-[#C6411E] text-white"
+                          : "bg-white/[0.08] text-white/80 hover:bg-white/[0.14] hover:text-white"
                       )}
                     >
-                      <span>{cat.label}</span>
-                      <span>{active ? "АКТИВЕН" : "ТЕСТ"}</span>
+                      <span>{item.label}</span>
+                      <span className="text-xs opacity-80">{active ? "Выбран" : "Проверить"}</span>
                     </button>
                   );
                 })}
@@ -279,45 +233,36 @@ export function RealityCheckSection() {
             <div className="mt-8 border-t border-white/15 pt-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-white/60">
-                    Динамический импульс
-                  </span>
+                  <span className="block text-xs text-white/60">Импульс прыжка</span>
                   <NumberDisplay
-                    value={activeTest.impulseKg}
+                    value={activeTest.impulse}
                     kind="decimal"
                     digits={1}
                     suffix=" кг"
-                    className="mt-1 block font-display text-2xl font-bold text-white"
+                    className="mt-1 block font-display text-3xl font-extrabold text-white"
                   />
                 </div>
                 <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-white/60">
-                    Отклонение корпуса
-                  </span>
-                  <span className="mt-1 block font-display text-2xl font-bold text-[var(--color-birch)]">
-                    0,0 мм
+                  <span className="block text-xs text-white/60">Люфт башни</span>
+                  <span className="mt-1 block font-display text-3xl font-extrabold text-[#F2B749]">
+                    0 мм
                   </span>
                 </div>
               </div>
 
-              <div className="mt-4">
-                <div className="flex justify-between font-mono text-[10px] uppercase text-white/60">
-                  <span>Загрузка предела 14 кг</span>
-                  <span>{Math.round((activeTest.impulseKg / 14) * 100)}%</span>
-                </div>
-                <div className="mt-1.5 h-2 w-full bg-white/15">
-                  <div
-                    className="h-full bg-[var(--color-stamp)] transition-all duration-300"
-                    style={{ width: `${Math.min(100, (activeTest.impulseKg / 14) * 100)}%` }}
-                  />
-                </div>
+              <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+                <motion.div
+                  animate={{ width: `${Math.min(100, (activeTest.impulse / 14) * 100)}%` }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full bg-[#F2B749]"
+                />
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-white/80">{activeTest.comment}</p>
+              <p className="mt-4 text-xs leading-relaxed text-white/80">{activeTest.note}</p>
             </div>
           </div>
         </div>
       </div>
-    </XRaySection>
+    </section>
   );
 }

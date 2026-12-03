@@ -1,476 +1,423 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import { ArrowRight, CheckCircle2, Database, Download, Loader2, RotateCcw } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import {
   BATCH_META,
+  CATALOG_ADDONS,
   CATALOG_UNITS,
   computeConfigPrice,
-  getAddonById,
   getFeltById,
   getUnitById,
   getWoodById,
 } from "@/data/catalog";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
-import type { LeadRecord } from "@/lib/lead-schema";
-import { downloadContractPng } from "@/lib/render-contract-png";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { XRaySection } from "@/components/ui/XRaySection";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
-import { formatRub, formatTimestampRu } from "@/lib/format";
+import type { LeadRecord } from "@/lib/lead-schema";
 import { cn } from "@/lib/cn";
+import { formatRub } from "@/lib/format";
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function ContractSection() {
   const unitId = useKotostroyStore((s) => s.unitId);
   const woodFinish = useKotostroyStore((s) => s.woodFinish);
   const feltColor = useKotostroyStore((s) => s.feltColor);
   const addons = useKotostroyStore((s) => s.addons);
-  const utm = useKotostroyStore((s) => s.utm);
-  const lastCreatedLead = useKotostroyStore((s) => s.lastCreatedLead);
-
   const setUnitId = useKotostroyStore((s) => s.setUnitId);
-  const setLastCreatedLead = useKotostroyStore((s) => s.setLastCreatedLead);
-  const bumpCrmRefresh = useKotostroyStore((s) => s.bumpCrmRefresh);
-  const openDefense = useKotostroyStore((s) => s.openDefense);
 
   const [ownerName, setOwnerName] = useState("");
   const [catName, setCatName] = useState("");
   const [contact, setContact] = useState("");
   const [website, setWebsite] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [printKey, setPrintKey] = useState(0);
+  const [confirmedState, setConfirmedState] = useState<{
+    lead: LeadRecord;
+    selectionKey: string;
+  } | null>(null);
 
-  const qrWrapperRef = useRef<HTMLDivElement>(null);
+  const currentSelectionKey = `${unitId}|${woodFinish}|${feltColor}|${[...addons].sort().join(",")}`;
+  const activeConfirmation =
+    confirmedState && confirmedState.selectionKey === currentSelectionKey
+      ? confirmedState.lead
+      : null;
 
   const unit = getUnitById(unitId);
   const wood = getWoodById(woodFinish);
   const felt = getFeltById(feltColor);
   const total = computeConfigPrice(unitId, addons);
+  const selectedAddons = CATALOG_ADDONS.filter((a) => addons.includes(a.id));
 
-  const activeLead: LeadRecord | null = lastCreatedLead;
-
-  const displayCat = activeLead?.catName || catName.trim() || "Барсик Олегович";
-  const displayOwner = activeLead?.ownerName || ownerName.trim() || "Представитель жильца";
-  const displayUnit = activeLead ? getUnitById(activeLead.unitId) : unit;
-  const displayWood = activeLead ? getWoodById(activeLead.woodFinish) : wood;
-  const displayFelt = activeLead ? getFeltById(activeLead.feltColor) : felt;
-  const displayAddons = (activeLead ? activeLead.addons : addons)
-    .map((id) => getAddonById(id)?.shortName)
-    .filter((v): v is string => Boolean(v));
-  const displayTotal = activeLead ? activeLead.totalPrice : total;
-
-  const clearLeadIfDrafting = () => {
-    if (lastCreatedLead) setLastCreatedLead(null);
-    if (errorMsg) setErrorMsg(null);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (activeLead || submitting) return;
     setErrorMsg(null);
-    setSubmitting(true);
 
+    const trimmedOwner = ownerName.trim();
+    const trimmedCat = catName.trim();
+    const trimmedContact = contact.trim();
+
+    if (trimmedOwner.length < 2) {
+      setErrorMsg("Укажите, пожалуйста, как к вам обращаться.");
+      return;
+    }
+    if (trimmedCat.length < 1) {
+      setErrorMsg("Напишите кличку кота, чтобы мы знали, для кого готовим башню.");
+      return;
+    }
+    if (trimmedContact.length < 4) {
+      setErrorMsg("Укажите номер телефона или Telegram в формате @username.");
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const response = await fetch("/api/leads", {
+      const params = new URLSearchParams(window.location.search);
+      const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ownerName,
-          catName,
-          contact,
+          ownerName: trimmedOwner,
+          catName: trimmedCat,
+          contact: trimmedContact,
           unitId,
           woodFinish,
           feltColor,
           addons,
-          utmSource: utm.source,
-          utmMedium: utm.medium,
-          utmCampaign: utm.campaign,
+          utmSource: (params.get("utm_source") ?? "direct").slice(0, 64),
+          utmMedium: (params.get("utm_medium") ?? "none").slice(0, 64),
+          utmCampaign: (params.get("utm_campaign") ?? "party04").slice(0, 64),
           website,
         }),
       });
 
-      const data = (await response.json()) as { lead?: LeadRecord; error?: string };
-      if (!response.ok || !data.lead) {
-        setErrorMsg(data.error ?? "Не удалось оформить бронь. Проверьте поля формы.");
+      const data = (await res.json()) as { lead?: LeadRecord; error?: string };
+      if (!res.ok || !data.lead) {
+        setErrorMsg(data.error ?? "Не удалось отправить заявку. Проверьте контакт и попробуйте снова.");
         return;
       }
 
-      setLastCreatedLead(data.lead);
-      setPrintKey((k) => k + 1);
-      bumpCrmRefresh();
+      setConfirmedState({ lead: data.lead, selectionKey: currentSelectionKey });
     } catch {
-      setErrorMsg("Ошибка соединения с сервером. Попробуйте ещё раз.");
+      setErrorMsg("Ошибка соединения. Попробуйте отправить заявку ещё раз.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDownloadPng = async () => {
-    if (!activeLead) return;
-    const svg = qrWrapperRef.current?.querySelector("svg") ?? null;
-    await downloadContractPng(activeLead, svg);
+  const resetForm = () => {
+    setConfirmedState(null);
+    setOwnerName("");
+    setCatName("");
+    setContact("");
+    setErrorMsg(null);
   };
 
   return (
-    <XRaySection id="contract" xrayKey="contract" className="border-b border-[var(--color-grid)]">
-      <div className="drafting-grid">
-        <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-          <SectionHeader
-            sheetCode="ЛИСТ А-07 · БРОНИРОВАНИЕ ЛОТА И ДДУ"
-            axisMark={`ПАРТИЯ ${BATCH_META.batchNumber} · СВОБОДНО ${BATCH_META.availableLots}`}
-            title="Забронируйте корпус, пока свободны 11 лотов."
-            lead="Оставьте контакты и кличку жильца. Закрепим цену партии #04 на 24 часа без списания денег и сразу напечатаем ваш ДДУ."
-          />
+    <section id="order" className="scroll-mt-24 bg-[#FFFDF9] py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="grid overflow-hidden rounded-[36px] bg-[#F6F2EA] shadow-sm lg:grid-cols-12">
+          {/* Left: Live configuration summary */}
+          <div className="flex flex-col justify-between bg-[#19261C] p-7 text-[#FFFDF9] sm:p-10 lg:col-span-5">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#F2B749]">
+                Партия {BATCH_META.batchNumber} · отгрузка {BATCH_META.shipDay}
+              </span>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left: Lead Form */}
-            <div className="border border-[var(--color-ink)] bg-[var(--color-plaster-elevated)] p-6 sm:p-8 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-grid)] pb-4">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-ink)]">
-                  ВАША КОМПЛЕКТАЦИЯ
-                </span>
-                <NumberDisplay
-                  value={total}
-                  kind="rub"
-                  className="font-display text-xl font-bold text-[var(--color-ink)]"
-                />
-              </div>
+              <h2 className="mt-5 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.025em]">
+                Ваш выбранный дом для кота
+              </h2>
 
-              {/* Quick model toggle right inside checkout */}
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {CATALOG_UNITS.map((u) => {
-                  const active = u.id === unitId;
+              {/* Quick model switcher */}
+              <div
+                role="group"
+                aria-label="Переключение модели башни"
+                className="mt-6 flex flex-wrap gap-2"
+              >
+                {CATALOG_UNITS.map((item) => {
+                  const active = item.id === unitId;
                   return (
                     <button
-                      key={u.id}
+                      key={item.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setUnitId(u.id)}
+                      onClick={() => setUnitId(item.id)}
                       className={cn(
-                        "border px-3 py-2.5 text-left font-mono text-[11px] transition-colors",
+                        "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                         active
-                          ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
-                          : "border-[var(--color-grid-strong)] bg-[var(--color-plaster)] text-[var(--color-ink-muted)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]"
+                          ? "bg-[#FFFDF9] text-[#19261C]"
+                          : "bg-white/10 text-white/75 hover:bg-white/18 hover:text-white"
                       )}
                     >
-                      <span className="block font-semibold">{u.name}</span>
-                      <span className="mt-0.5 block text-[10px] opacity-80">{formatRub(u.price)}</span>
+                      {item.name}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 bg-[var(--color-plaster)] px-3.5 py-2.5 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                <span>Шпон: {wood.name}</span>
-                <span>·</span>
-                <span>Войлок: {felt.name}</span>
-                {addons.length > 0 ? (
-                  <>
-                    <span>·</span>
-                    <span>
-                      Опции:{" "}
-                      {addons
-                        .map((id) => getAddonById(id)?.shortName)
-                        .filter(Boolean)
-                        .join(", ")}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-
-              <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
-                {/* Honeypot */}
-                <input
-                  type="text"
-                  name="website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  className="sr-only"
-                  aria-hidden="true"
-                />
-
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="owner-name"
-                      className="block font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--color-ink)]"
-                    >
-                      Имя представителя жильца *
-                    </label>
-                    <input
-                      id="owner-name"
-                      type="text"
-                      required
-                      value={ownerName}
-                      onChange={(e) => {
-                        clearLeadIfDrafting();
-                        setOwnerName(e.target.value);
-                      }}
-                      placeholder="Михаил"
-                      className="mt-2 w-full rounded-[2px] border border-[var(--color-grid-strong)] bg-white px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/85 focus:border-[var(--color-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-stamp)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="cat-name"
-                      className="block font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--color-ink)]"
-                    >
-                      Кличка главного жильца *
-                    </label>
-                    <input
-                      id="cat-name"
-                      type="text"
-                      required
-                      value={catName}
-                      onChange={(e) => {
-                        clearLeadIfDrafting();
-                        setCatName(e.target.value);
-                      }}
-                      placeholder="Барсик Олегович"
-                      className="mt-2 w-full rounded-[2px] border border-[var(--color-grid-strong)] bg-white px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/85 focus:border-[var(--color-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-stamp)]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-field"
-                    className="block font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--color-ink)]"
-                  >
-                    Телефон или Telegram (@username) *
-                  </label>
-                  <input
-                    id="contact-field"
-                    type="text"
-                    required
-                    value={contact}
-                    onChange={(e) => {
-                      clearLeadIfDrafting();
-                      setContact(e.target.value);
-                    }}
-                    placeholder="+7 (999) 000-00-00 или @username"
-                    className="mt-2 w-full rounded-[2px] border border-[var(--color-grid-strong)] bg-white px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/85 focus:border-[var(--color-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-stamp)]"
+              <div className="mt-6 flex items-center gap-4 rounded-[24px] bg-white/[0.07] p-4">
+                <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#243628]">
+                  <Image
+                    src={unit.image}
+                    alt={unit.imageAlt}
+                    fill
+                    sizes="96px"
+                    className="object-cover"
                   />
                 </div>
+                <div>
+                  <p className="font-display text-lg font-bold text-white">{unit.name}</p>
+                  <p className="mt-0.5 text-xs text-white/72">
+                    Высота {unit.heightCm} см · вес {unit.weightKg}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#F2B749]">{unit.deliveryMsk}</p>
+                </div>
+              </div>
 
-                {errorMsg ? (
-                  <div
-                    role="alert"
-                    className="border border-[var(--color-stamp-hover)] bg-[var(--color-stamp)]/10 px-4 py-3 text-xs font-semibold text-[var(--color-stamp-hover)]"
-                  >
-                    {errorMsg}
+              <div className="mt-6 space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-white/68">Оттенок дерева</span>
+                  <span className="inline-flex items-center gap-2 font-medium text-white">
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-white/40"
+                      style={{ backgroundColor: wood.swatchHex }}
+                    />
+                    {wood.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-white/68">Мериносовый войлок</span>
+                  <span className="inline-flex items-center gap-2 font-medium text-white">
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-white/40"
+                      style={{ backgroundColor: felt.swatchHex }}
+                    />
+                    {felt.name}
+                  </span>
+                </div>
+                {selectedAddons.length > 0 ? (
+                  <div className="border-t border-white/10 pt-3">
+                    <span className="text-xs text-white/65">Дополнения</span>
+                    <ul className="mt-2 space-y-1.5">
+                      {selectedAddons.map((addon) => (
+                        <li key={addon.id} className="flex items-center justify-between text-xs">
+                          <span className="text-white/90">{addon.shortName}</span>
+                          <span className="font-semibold text-[#F2B749]">
+                            +{formatRub(addon.price)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ) : null}
+              </div>
+            </div>
 
-                {activeLead ? (
-                  <div
-                    role="status"
-                    className="border border-[var(--color-ink)] bg-[var(--color-plaster)] p-4 text-xs"
-                  >
-                    <div className="flex items-center gap-2 font-semibold text-[var(--color-ink)]">
-                      <CheckCircle2 className="h-4 w-4 text-[var(--color-stamp-hover)]" />
-                      <span>
-                        Лот {activeLead.lotCode} забронирован на 24 часа и передан в CRM КОТОСТРОЙ.
+            <div className="mt-8 border-t border-white/15 pt-6">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm text-white/72">Итого к брони</span>
+                <NumberDisplay
+                  value={total}
+                  kind="rub"
+                  className="font-display text-3xl font-extrabold text-white"
+                />
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-white/65">
+                Сейчас платить не нужно: бронь закрепляет башню из партии {BATCH_META.batchNumber}{" "}
+                на 24 часа.
+              </p>
+            </div>
+          </div>
+
+          {/* Right: Clean Order Form or Warm Confirmation */}
+          <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
+            <AnimatePresence mode="wait">
+              {activeConfirmation ? (
+                <motion.div
+                  key="confirmed"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="rounded-[28px] bg-white p-7 sm:p-9"
+                >
+                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#ECF1E6]">
+                    <CheckCircle2 className="h-7 w-7 text-[#C6411E]" />
+                  </div>
+
+                  <h3 className="mt-5 font-display text-2xl font-extrabold text-[#19231B] sm:text-3xl">
+                    Башня для питомца «{activeConfirmation.catName}» забронирована
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#566258] sm:text-base">
+                    {activeConfirmation.ownerName}, мы закрепили за вами «
+                    {getUnitById(activeConfirmation.unitId).name}» (
+                    {getWoodById(activeConfirmation.woodFinish).name.toLowerCase()},{" "}
+                    {getFeltById(activeConfirmation.feltColor).name.toLowerCase()}). Напишем на{" "}
+                    <span className="font-semibold text-[#19231B]">
+                      {activeConfirmation.contact}
+                    </span>{" "}
+                    в течение 15 минут, чтобы согласовать доставку.
+                  </p>
+
+                  <div className="mt-6 grid gap-3 rounded-2xl bg-[#F6F2EA] p-5 sm:grid-cols-2">
+                    <div>
+                      <span className="block text-xs text-[#566258]">Номер брони</span>
+                      <span className="mt-1 block font-display text-lg font-bold text-[#19231B]">
+                        {activeConfirmation.contractNumber}
                       </span>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openDefense("crm")}
-                        className="inline-flex items-center gap-1.5 border border-[var(--color-ink)] bg-[var(--color-ink)] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white hover:border-[var(--color-stamp)] hover:bg-[var(--color-stamp)]"
-                      >
-                        <Database className="h-3.5 w-3.5" />
-                        Посмотреть лид в живой CRM
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLastCreatedLead(null);
-                          setOwnerName("");
-                          setCatName("");
-                          setContact("");
-                        }}
-                        className="inline-flex items-center gap-1.5 border border-[var(--color-grid-strong)] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink)] hover:border-[var(--color-ink)]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Оформить ещё один лот
-                      </button>
+                    <div>
+                      <span className="block text-xs text-[#566258]">Стоимость комплекта</span>
+                      <span className="mt-1 block font-display text-lg font-bold text-[#19231B]">
+                        {formatRub(activeConfirmation.totalPrice)}
+                      </span>
                     </div>
                   </div>
-                ) : null}
 
-                <button
-                  type="submit"
-                  disabled={submitting || Boolean(activeLead)}
-                  className="inline-flex w-full items-center justify-center gap-2.5 bg-[var(--color-stamp)] px-6 py-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[var(--color-stamp-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Регистрируем ДДУ в партии #04...
-                    </>
-                  ) : activeLead ? (
-                    <>
-                      <CheckCircle2 className="h-4 w-4" />
-                      ДДУ {activeLead.contractNumber} оформлен
-                    </>
-                  ) : (
-                    <>
-                      Забронировать лот и оформить ДДУ
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-
-                <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                  Денег на этом шаге не списываем. Бронь действует 24 часа. 14 дней честного
-                  тест-драйва дома: если корпус не впишется в интерьер или кот откажется от
-                  переезда, вернём всю сумму.
-                </p>
-              </form>
-            </div>
-
-            {/* Right: Tactile Thermal Contract Receipt */}
-            <div className="lg:col-span-5">
-              <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                <span>
-                  {activeLead ? "ПЕЧАТНЫЙ ДОГОВОР ВЫПУЩЕН" : "ПРЕДПРОСМОТР ТЕРМОЧЕКА ДДУ"}
-                </span>
-                <span>{activeLead ? activeLead.contractNumber : "ЧЕРНОВИК ПАРТИИ #04"}</span>
-              </div>
-
-              {/* Printer slot lip */}
-              <div className="h-3 w-full bg-[var(--color-ink)]" />
-
-              <div
-                key={printKey}
-                className={cn(
-                  "relative border-x border-b border-[var(--color-grid-strong)] bg-[var(--color-plaster-elevated)] p-6 font-mono text-xs text-[var(--color-ink)]",
-                  activeLead && "animate-thermal-print"
-                )}
-              >
-                <div className="border-b border-dashed border-[var(--color-grid-strong)] pb-4 text-center">
-                  <p className="font-display text-sm font-bold tracking-[0.06em]">
-                    ООО «КОТОСТРОЙ»
-                  </p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
-                    Договор долевого кошачьего участия (ДДУ)
-                  </p>
-                </div>
-
-                <dl className="mt-4 space-y-1.5 text-[11px]">
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ДОГОВОР №</dt>
-                    <dd className="font-semibold">
-                      {activeLead ? activeLead.contractNumber : "ДДУ-2026-04XX"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ЛОТ ПАРТИИ</dt>
-                    <dd>{activeLead ? activeLead.lotCode : "КС-04-XX (предпросмотр)"}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ГЛАВНЫЙ ЖИЛЕЦ</dt>
-                    <dd className="font-semibold text-[var(--color-stamp-hover)]">{displayCat}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ПРЕДСТАВИТЕЛЬ</dt>
-                    <dd>{displayOwner}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">КОРПУС</dt>
-                    <dd>
-                      {displayUnit.name} ({displayUnit.heightCm} см)
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ОТДЕЛКА</dt>
-                    <dd className="text-right">
-                      {displayWood.name} / {displayFelt.name}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-ink-muted)]">ОПЦИИ</dt>
-                    <dd className="text-right">
-                      {displayAddons.length > 0 ? displayAddons.join(", ") : "Базовый пакет"}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-4 border-y border-dashed border-[var(--color-grid-strong)] py-3.5 text-[11px] leading-[1.55] text-[var(--color-ink-muted)]">
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink)]">
-                    2. Права и обязанности сторон
-                  </p>
-                  <p>2.1. Главный Жилец вправе осматривать владения сверху вниз с 04:30 утра.</p>
-                  <p className="mt-1">
-                    2.2. Робот-пылесос не имеет допуска на этажи выше нулевой отметки.
-                  </p>
-                  <p className="mt-1">
-                    2.3. Гофрокороб от доставки остаётся у Жильца как гостевой флигель.
-                  </p>
-                  <p className="mt-1">
-                    2.4. Представитель обязуется больше не покупать бежевый плюш.
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="block text-[10px] uppercase text-[var(--color-ink-muted)]">
-                      Итого по партии #04
-                    </span>
-                    <span className="font-display text-xl font-bold text-[var(--color-ink)]">
-                      {formatRub(displayTotal)}
-                    </span>
-                    <span className="mt-0.5 block text-[10px] text-[var(--color-ink-muted)]">
-                      {activeLead
-                        ? `Зафиксировано ${formatTimestampRu(activeLead.createdAt)} МСК`
-                        : "Статус: ожидает подписи"}
-                    </span>
-                  </div>
-
-                  <div
-                    ref={qrWrapperRef}
-                    className="border border-[var(--color-grid)] bg-white p-1.5"
-                  >
-                    <QRCodeSVG
-                      value={`KOTOSTROY:${activeLead?.contractNumber ?? "DRAFT"}:${displayCat}:${displayTotal}`}
-                      size={68}
-                      bgColor="#FFFFFF"
-                      fgColor="#17181A"
-                      level="M"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--color-grid)] pt-3">
-                  <span className="-rotate-2 border-2 border-[var(--color-stamp-hover)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-stamp-hover)]">
-                    {activeLead ? "ШТАМП ОТК #04 · ПРИНЯТО" : "ПРОЕКТ ДДУ #04"}
-                  </span>
-                  <span className="text-[10px] text-[var(--color-ink-muted)]">
-                    Подпись: [ лапа ]
-                  </span>
-                </div>
-
-                {activeLead ? (
                   <button
                     type="button"
-                    onClick={handleDownloadPng}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-[var(--color-ink)] bg-[var(--color-ink)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:border-[var(--color-stamp)] hover:bg-[var(--color-stamp)]"
+                    onClick={resetForm}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#19261C] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#243628]"
                   >
-                    <Download className="h-3.5 w-3.5" />
-                    Скачать ДДУ в PNG (2x Retina)
+                    <RotateCcw className="h-4 w-4" />
+                    Оформить ещё одну башню
                   </button>
-                ) : null}
-              </div>
-            </div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-5"
+                >
+                  <div>
+                    <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#19231B] sm:text-3xl">
+                      Забронируйте башню без предоплаты
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#566258] sm:text-base">
+                      Оставьте контакты, и менеджер свяжется с вами в Telegram или по телефону,
+                      подтвердит оттенок шпона и согласует удобный день доставки.
+                    </p>
+                  </div>
+
+                  {/* Honeypot field hidden from real users */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="order-website">Ваш сайт</label>
+                    <input
+                      id="order-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="owner-name"
+                        className="block text-xs font-semibold text-[#19231B]"
+                      >
+                        Ваше имя
+                      </label>
+                      <input
+                        id="owner-name"
+                        name="ownerName"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        placeholder="Например, Алина"
+                        value={ownerName}
+                        onChange={(e) => setOwnerName(e.target.value)}
+                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="cat-name"
+                        className="block text-xs font-semibold text-[#19231B]"
+                      >
+                        Кличка главного жильца
+                      </label>
+                      <input
+                        id="cat-name"
+                        name="catName"
+                        type="text"
+                        required
+                        placeholder="Например, Аркадий"
+                        value={catName}
+                        onChange={(e) => setCatName(e.target.value)}
+                        className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-field"
+                      className="block text-xs font-semibold text-[#19231B]"
+                    >
+                      Телефон или Telegram
+                    </label>
+                    <input
+                      id="contact-field"
+                      name="contact"
+                      type="text"
+                      required
+                      autoComplete="tel"
+                      placeholder="+7 (999) 123-45-67 или @username"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      className="mt-2 w-full rounded-2xl border border-black/12 bg-white px-4 py-3.5 text-sm text-[#19231B] placeholder:text-[#667068] focus:border-[#C6411E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6411E]/35"
+                    />
+                  </div>
+
+                  {errorMsg ? (
+                    <div
+                      role="alert"
+                      className="rounded-2xl bg-[#FCECE7] px-4 py-3 text-sm font-medium text-[#9D2E13]"
+                    >
+                      {errorMsg}
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#C6411E] px-7 py-4 text-sm font-semibold text-white transition-all hover:scale-[1.01] hover:bg-[#AA3516] disabled:cursor-not-allowed disabled:opacity-65"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Оформляем бронь...
+                      </>
+                    ) : (
+                      <>
+                        Забронировать «{unit.name}» без предоплаты
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-center text-xs leading-relaxed text-[#566258]">
+                    Оплата только после согласования деталей · Доставка по Москве и СДЭК по всей
+                    России · Возврат 14 дней
+                  </p>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
-    </XRaySection>
+    </section>
   );
 }

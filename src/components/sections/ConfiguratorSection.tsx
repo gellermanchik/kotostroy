@@ -2,40 +2,41 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Compass, Camera } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import {
   CATALOG_ADDONS,
-  CATALOG_UNITS,
   computeConfigPrice,
   FELT_COLORS,
   getFeltById,
   getUnitById,
   getWoodById,
   WOOD_FINISHES,
+  type UnitId,
 } from "@/data/catalog";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { XRaySection } from "@/components/ui/XRaySection";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
-import { ArchitecturalBlueprintSvg } from "@/components/ui/ArchitecturalBlueprintSvg";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { cn } from "@/lib/cn";
 import { formatRub } from "@/lib/format";
 
-const EASE_ARCH: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const PERSONALITY_CARDS: { id: UnitId; personality: string; modelShort: string }[] = [
+  { id: "studio-m1", personality: "Интроверт на удалёнке", modelShort: "Студия М-1 · 68 см" },
+  { id: "duplex-d2", personality: "Контролёр подоконника", modelShort: "Дуплекс Д-2 · 112 см" },
+  { id: "penthouse-p3", personality: "Босс весом до 14 кг", modelShort: "Пентхаус П-3 · 154 см" },
+];
 
 export function ConfiguratorSection() {
   const unitId = useKotostroyStore((s) => s.unitId);
   const woodFinish = useKotostroyStore((s) => s.woodFinish);
   const feltColor = useKotostroyStore((s) => s.feltColor);
   const addons = useKotostroyStore((s) => s.addons);
-  const viewMode = useKotostroyStore((s) => s.viewMode);
 
   const setUnitId = useKotostroyStore((s) => s.setUnitId);
   const setWoodFinish = useKotostroyStore((s) => s.setWoodFinish);
   const setFeltColor = useKotostroyStore((s) => s.setFeltColor);
   const toggleAddon = useKotostroyStore((s) => s.toggleAddon);
-  const setViewMode = useKotostroyStore((s) => s.setViewMode);
 
   const { scrollTo } = useSmoothScroll();
 
@@ -45,339 +46,250 @@ export function ConfiguratorSection() {
   const total = computeConfigPrice(unitId, addons);
 
   return (
-    <XRaySection id="configurator" xrayKey="configurator" className="border-b border-[var(--color-grid)]">
-      <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <SectionHeader
-          sheetCode="ЛИСТ А-02 · ПЛАНИРОВКИ И КОРПУСА"
-          axisMark="КОНФИГУРАТОР ПАРТИИ #04"
-          title="Выберите квадратные метры под характер жильца."
-          lead="Три типовых проекта с отделкой под ключ. Корпуса вырезаны на ЧПУ из берёзовой фанеры сорта 1/1 толщиной 15 мм и собраны на скрытом стальном крепеже."
-        />
+    <section id="configurator" className="scroll-mt-24 bg-[#F6F2EA] py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
+            Кто живёт у вас дома?
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#566258] md:text-lg">
+            Выберите характер кота, подберите оттенок шпона и войлока под свой интерьер, и мы сразу
+            посчитаем точную стоимость.
+          </p>
+        </div>
 
-        {/* Unit selector tabs */}
+        {/* Personality pill group with silky Motion layoutId */}
         <div
-          role="tablist"
-          aria-label="Выбор корпуса КОТОСТРОЙ"
-          onKeyDown={(e) => {
-            const idx = CATALOG_UNITS.findIndex((u) => u.id === unitId);
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              setUnitId(CATALOG_UNITS[(idx + 1) % CATALOG_UNITS.length].id);
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              setUnitId(CATALOG_UNITS[(idx - 1 + CATALOG_UNITS.length) % CATALOG_UNITS.length].id);
-            }
-          }}
-          className="mt-8 grid border border-[var(--color-grid-strong)] bg-[var(--color-plaster-elevated)] md:grid-cols-3 md:divide-x md:divide-[var(--color-grid)]"
+          role="group"
+          aria-label="Выбор модели по характеру кота"
+          className="mt-8 grid gap-3 sm:grid-cols-3"
         >
-          {CATALOG_UNITS.map((item) => {
+          {PERSONALITY_CARDS.map((item) => {
             const active = item.id === unitId;
             return (
               <button
                 key={item.id}
-                role="tab"
                 type="button"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setUnitId(item.id)}
                 className={cn(
-                  "relative flex flex-col items-start p-5 text-left transition-colors sm:p-6",
-                  active
-                    ? "bg-[var(--color-ink)] text-[var(--color-plaster-elevated)]"
-                    : "text-[var(--color-ink)] hover:bg-[var(--color-plaster-sunk)]/70"
+                  "relative overflow-hidden rounded-[24px] px-6 py-4 text-left transition-colors",
+                  active ? "text-white" : "bg-white text-[#19231B] hover:bg-[#ECF1E6]"
                 )}
               >
-                <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em]">
-                  <span className={active ? "text-[var(--color-birch)]" : "text-[var(--color-ink-muted)]"}>
-                    {item.code} · {item.heightCm} СМ
-                  </span>
-                  {item.badge ? (
-                    <span
-                      className={cn(
-                        "px-2 py-0.5 text-[10px]",
-                        active
-                          ? "bg-[var(--color-stamp)] text-white"
-                          : "border border-[var(--color-grid-strong)] text-[var(--color-ink-muted)]"
-                      )}
-                    >
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-3 flex w-full items-baseline justify-between gap-3">
-                  <span className="font-display text-lg font-semibold tracking-tight">{item.name}</span>
-                  <span className="font-mono text-sm font-semibold">{formatRub(item.price)}</span>
-                </div>
-
-                <p
-                  className={cn(
-                    "mt-2 text-xs leading-relaxed",
-                    active ? "text-white/75" : "text-[var(--color-ink-muted)]"
-                  )}
-                >
-                  {item.tagline}
-                </p>
-
                 {active ? (
                   <motion.span
-                    layoutId="unit-active-bar"
-                    transition={{ duration: 0.35, ease: EASE_ARCH }}
-                    className="absolute inset-x-0 bottom-0 h-1 bg-[var(--color-stamp)]"
+                    layoutId="personality-active-bg"
+                    transition={{ duration: 0.36, ease: EASE }}
+                    className="absolute inset-0 rounded-[24px] bg-[#19261C]"
                   />
                 ) : null}
+                <span className="relative z-10 block font-display text-base font-bold">
+                  {item.personality}
+                </span>
+                <span
+                  className={cn(
+                    "relative z-10 mt-1 block text-xs font-medium",
+                    active ? "text-[#F2B749]" : "text-[#566258]"
+                  )}
+                >
+                  {item.modelShort}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Main interactive configurator stage */}
-        <div
-          id="unit-configurator-panel"
-          role="tabpanel"
-          aria-labelledby={`unit-tab-${unitId}`}
-          className="mt-8 grid gap-8 lg:grid-cols-12"
-        >
-          {/* Left: Photo <-> CAD stage */}
-          <div className="flex flex-col border border-[var(--color-ink)] bg-[var(--color-plaster-elevated)] lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-grid)] px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
-                <span className="text-[var(--color-ink)] font-semibold">{unit.name}</span>
-                <span>·</span>
-                <span>
-                  {unit.widthCm}×{unit.depthCm}×{unit.heightCm} см
-                </span>
-                <span className="hidden sm:inline">·</span>
-                <span className="hidden sm:inline">Вес {unit.weightKg}</span>
-              </div>
-
-              <div className="inline-flex border border-[var(--color-grid-strong)] bg-[var(--color-plaster)] p-0.5 font-mono text-[11px]">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "photo"}
-                  onClick={() => setViewMode("photo")}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1.5 uppercase tracking-wider transition-colors",
-                    viewMode === "photo"
-                      ? "bg-[var(--color-ink)] text-white"
-                      : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-                  )}
-                >
-                  <Camera className="h-3.5 w-3.5" />
-                  Фото
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "cad"}
-                  onClick={() => setViewMode("cad")}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1.5 uppercase tracking-wider transition-colors",
-                    viewMode === "cad"
-                      ? "bg-[var(--color-blueprint-bg)] text-[#DCEBFA]"
-                      : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-                  )}
-                >
-                  <Compass className="h-3.5 w-3.5" />
-                  Чертёж CAD
-                </button>
-              </div>
-            </div>
-
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-plaster-sunk)]">
+        {/* Main airy showcase stage */}
+        <div className="mt-8 grid items-stretch gap-8 rounded-[36px] bg-white p-5 sm:p-8 lg:grid-cols-12 lg:p-10">
+          {/* Left: Big sculpted photograph */}
+          <div className="flex flex-col justify-between lg:col-span-7">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[#F1ECE2]">
               <AnimatePresence mode="wait">
-                {viewMode === "photo" ? (
-                  <motion.div
-                    key={`photo-${unit.id}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.28, ease: EASE_ARCH }}
-                    className="relative h-full w-full"
-                  >
-                    <Image
-                      src={unit.image}
-                      alt={unit.imageAlt}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 56vw"
-                      className="object-cover object-center"
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={`cad-${unit.id}-${woodFinish}-${feltColor}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.28, ease: EASE_ARCH }}
-                    className="h-full w-full"
-                  >
-                    <ArchitecturalBlueprintSvg
-                      unitId={unitId}
-                      woodFinish={woodFinish}
-                      feltColor={feltColor}
-                    />
-                  </motion.div>
-                )}
+                <motion.div
+                  key={unit.id}
+                  initial={{ opacity: 0, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="relative h-full w-full"
+                >
+                  <Image
+                    src={unit.image}
+                    alt={unit.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 55vw"
+                    className="object-cover"
+                  />
+                </motion.div>
               </AnimatePresence>
+
+              <div className="absolute right-4 top-4">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${wood.id}-${felt.id}`}
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/92 px-3.5 py-1.5 text-xs font-semibold text-[#19231B] shadow-xs backdrop-blur-sm"
+                  >
+                    <span className="flex items-center -space-x-1">
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-white"
+                        style={{ backgroundColor: wood.swatchHex }}
+                      />
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-white"
+                        style={{ backgroundColor: felt.swatchHex }}
+                      />
+                    </span>
+                    <span>
+                      {wood.name} · {felt.name}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/92 px-3.5 py-1.5 text-xs font-semibold text-[#19231B] backdrop-blur-sm">
+                  Высота {unit.heightCm} см
+                </span>
+                <span className="rounded-full bg-[#19261C]/90 px-3.5 py-1.5 text-xs font-semibold text-[#FFFDF9] backdrop-blur-sm">
+                  Вес {unit.weightKg} · тест 14 кг
+                </span>
+              </div>
             </div>
 
-            {/* Active material spec footer */}
-            <div className="grid gap-4 border-t border-[var(--color-grid)] p-5 sm:grid-cols-2">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-sm leading-[1.6] text-[var(--color-ink)]">{unit.description}</p>
+                <h3 className="font-display text-2xl font-bold tracking-tight text-[#19231B]">
+                  {unit.name}
+                </h3>
+                <p className="mt-1 text-base font-medium text-[#B53817]">{unit.tagline}</p>
               </div>
-              <div className="flex flex-col justify-between gap-3 border-t border-[var(--color-grid)] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <ul className="space-y-1.5 text-xs text-[var(--color-ink-muted)]">
-                  {unit.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[var(--color-stamp)]" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-grid)] pt-3 font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-3 w-3 border border-[var(--color-ink)]/30"
-                      style={{ backgroundColor: wood.swatchHex }}
-                    />
-                    {wood.name}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-3 w-3 border border-[var(--color-ink)]/30"
-                      style={{ backgroundColor: felt.swatchHex }}
-                    />
-                    {felt.name}
-                  </span>
-                </div>
-              </div>
+              <span className="rounded-full bg-[#FFF2D6] px-4 py-1.5 text-xs font-semibold text-[#8A5400]">
+                {unit.deliveryMsk}
+              </span>
             </div>
+
+            <p className="mt-3 text-[15px] leading-relaxed text-[#566258]">{unit.description}</p>
           </div>
 
-          {/* Right: Finish & Add-ons controls */}
-          <div className="flex flex-col justify-between border border-[var(--color-grid-strong)] bg-[var(--color-plaster-elevated)] p-5 sm:p-7 lg:col-span-5">
-            <div className="space-y-7">
+          {/* Right: Tactile swatches & add-ons */}
+          <div className="flex flex-col justify-between rounded-[28px] bg-[#F6F2EA] p-6 lg:col-span-5">
+            <div className="space-y-6">
               {/* Wood finish */}
               <div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-ink)]">
-                    Фасад · гнутая фанера 15 мм
-                  </span>
-                  <span className="font-mono text-[11px] text-[var(--color-ink-muted)]">
-                    {wood.name}
-                  </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#19231B]">Оттенок дерева</span>
+                  <span className="text-xs font-medium text-[#566258]">{wood.name}</span>
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {WOOD_FINISHES.map((item) => {
-                    const selected = item.id === woodFinish;
+                <div className="mt-3 flex items-center gap-3">
+                  {WOOD_FINISHES.map((w) => {
+                    const selected = w.id === woodFinish;
                     return (
                       <button
-                        key={item.id}
+                        key={w.id}
                         type="button"
                         aria-pressed={selected}
-                        onClick={() => setWoodFinish(item.id)}
+                        aria-label={w.name}
+                        onClick={() => setWoodFinish(w.id)}
                         className={cn(
-                          "flex flex-col items-start border p-3 text-left transition-colors",
-                          selected
-                            ? "border-[var(--color-ink)] bg-[var(--color-plaster)]"
-                            : "border-[var(--color-grid)] hover:border-[var(--color-grid-strong)]"
+                          "group relative flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105",
+                          selected ? "border-[#19231B] scale-105" : "border-white"
                         )}
+                        style={{ backgroundColor: w.swatchHex }}
                       >
-                        <span
-                          className="h-6 w-full border border-[var(--color-ink)]/20"
-                          style={{ backgroundColor: item.swatchHex }}
-                        />
-                        <span className="mt-2.5 text-xs font-medium leading-tight text-[var(--color-ink)]">
-                          {item.name}
-                        </span>
+                        {selected ? (
+                          <Check
+                            className={cn(
+                              "h-4 w-4 drop-shadow-sm",
+                              w.id === "walnut" ? "text-white" : "text-[#19231B]"
+                            )}
+                          />
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
-                <p className="mt-2 text-xs text-[var(--color-ink-muted)]">{wood.note}</p>
+                <p className="mt-2 text-xs text-[#566258]">{wood.note}</p>
               </div>
 
               {/* Merino felt */}
               <div>
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-ink)]">
-                    Интерьер · мериносовый войлок 6 мм
-                  </span>
-                  <span className="font-mono text-[11px] text-[var(--color-ink-muted)]">
-                    {felt.name}
-                  </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#19231B]">Мериносовый войлок</span>
+                  <span className="text-xs font-medium text-[#566258]">{felt.name}</span>
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {FELT_COLORS.map((item) => {
-                    const selected = item.id === feltColor;
+                <div className="mt-3 flex items-center gap-3">
+                  {FELT_COLORS.map((f) => {
+                    const selected = f.id === feltColor;
+                    const darkSwatch = f.id !== "oat";
                     return (
                       <button
-                        key={item.id}
+                        key={f.id}
                         type="button"
                         aria-pressed={selected}
-                        onClick={() => setFeltColor(item.id)}
+                        aria-label={f.name}
+                        onClick={() => setFeltColor(f.id)}
                         className={cn(
-                          "flex flex-col items-start border p-3 text-left transition-colors",
-                          selected
-                            ? "border-[var(--color-ink)] bg-[var(--color-plaster)]"
-                            : "border-[var(--color-grid)] hover:border-[var(--color-grid-strong)]"
+                          "flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-105",
+                          selected ? "border-[#19231B] scale-105" : "border-white"
                         )}
+                        style={{ backgroundColor: f.swatchHex }}
                       >
-                        <span
-                          className="h-6 w-full border border-[var(--color-ink)]/20"
-                          style={{ backgroundColor: item.swatchHex }}
-                        />
-                        <span className="mt-2.5 text-xs font-medium leading-tight text-[var(--color-ink)]">
-                          {item.name}
-                        </span>
+                        {selected ? (
+                          <Check
+                            className={cn("h-4 w-4", darkSwatch ? "text-white" : "text-[#19231B]")}
+                          />
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
-                <p className="mt-2 text-xs text-[var(--color-ink-muted)]">{felt.note}</p>
+                <p className="mt-2 text-xs text-[#566258]">{felt.note}</p>
               </div>
 
-              {/* DDU Add-ons */}
+              {/* Optional fun extras */}
               <div>
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-ink)]">
-                  Опции к ДДУ (по желанию)
-                </span>
-                <div className="mt-3 divide-y divide-[var(--color-grid)] border border-[var(--color-grid)]">
+                <span className="text-sm font-semibold text-[#19231B]">Приятные дополнения</span>
+                <div className="mt-3 space-y-2">
                   {CATALOG_ADDONS.map((addon) => {
                     const checked = addons.includes(addon.id);
                     return (
                       <button
                         key={addon.id}
                         type="button"
-                        onClick={() => toggleAddon(addon.id)}
                         aria-pressed={checked}
+                        onClick={() => toggleAddon(addon.id)}
                         className={cn(
-                          "flex w-full items-start gap-3 p-3.5 text-left transition-colors",
-                          checked ? "bg-[var(--color-plaster)]" : "hover:bg-[var(--color-plaster)]/60"
+                          "flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors",
+                          checked
+                            ? "bg-[#19261C] text-white"
+                            : "bg-white text-[#19231B] hover:bg-[#ECF1E6]"
                         )}
                       >
+                        <span className="flex items-center gap-3">
+                          <span
+                            className={cn(
+                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                              checked
+                                ? "border-[#C6411E] bg-[#C6411E] text-white"
+                                : "border-[#B8C2B9] bg-transparent"
+                            )}
+                          >
+                            {checked ? <Check className="h-3 w-3 stroke-[3]" /> : null}
+                          </span>
+                          <span className="text-xs font-medium leading-snug">{addon.shortName}</span>
+                        </span>
                         <span
                           className={cn(
-                            "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border transition-colors",
-                            checked
-                              ? "border-[var(--color-stamp)] bg-[var(--color-stamp)] text-white"
-                              : "border-[var(--color-grid-strong)] bg-white"
+                            "shrink-0 text-xs font-semibold",
+                            checked ? "text-[#F2B749]" : "text-[#566258]"
                           )}
                         >
-                          {checked ? <Check className="h-3 w-3 stroke-[3]" /> : null}
-                        </span>
-                        <span className="flex-1">
-                          <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-xs font-semibold text-[var(--color-ink)]">
-                              {addon.name}
-                            </span>
-                            <span className="shrink-0 font-mono text-xs text-[var(--color-ink)]">
-                              +{formatRub(addon.price)}
-                            </span>
-                          </span>
-                          <span className="mt-1 block text-[12px] leading-snug text-[var(--color-ink-muted)]">
-                            {addon.description}
-                          </span>
+                          +{formatRub(addon.price)}
                         </span>
                       </button>
                     );
@@ -386,39 +298,31 @@ export function ConfiguratorSection() {
               </div>
             </div>
 
-            {/* Summary & CTA */}
-            <div className="mt-8 border-t border-[var(--color-ink)] pt-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <div>
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
-                    Итого по комплектации
-                  </span>
-                  <span className="mt-0.5 block text-xs text-[var(--color-ink-muted)]">
-                    {unit.deliveryMsk}
-                  </span>
-                </div>
+            <div className="mt-7 border-t border-black/10 pt-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm text-[#566258]">Итого</span>
                 <NumberDisplay
                   value={total}
                   kind="rub"
-                  className="font-display text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl"
+                  className="font-display text-3xl font-extrabold tracking-tight text-[#19231B]"
                 />
               </div>
 
               <button
                 type="button"
-                onClick={() => scrollTo("#contract", -76)}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 bg-[var(--color-stamp)] px-5 py-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[var(--color-stamp-hover)]"
+                onClick={() => scrollTo("#order", -76)}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6411E] px-6 py-4 text-sm font-semibold text-white transition-all hover:scale-[1.02] hover:bg-[#AA3516]"
               >
-                Зафиксировать комплектацию и перейти к ДДУ
+                Забронировать эту башню
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <p className="mt-2.5 text-center font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Бронь на 24 часа без списания · 14 дней тест-драйва дома
+              <p className="mt-2.5 text-center text-xs text-[#566258]">
+                Без предоплаты сейчас · 14 дней тест-драйва дома
               </p>
             </div>
           </div>
         </div>
       </div>
-    </XRaySection>
+    </section>
   );
 }

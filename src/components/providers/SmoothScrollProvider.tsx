@@ -5,7 +5,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useKotostroyStore } from "@/store/useKotostroyStore";
+import { MotionConfig } from "motion/react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -25,8 +25,6 @@ export function useSmoothScroll() {
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
-  const defenseOpen = useKotostroyStore((s) => s.defenseOpen);
-  const xrayEnabled = useKotostroyStore((s) => s.xrayEnabled);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +39,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
           lenisRef.current?.resize();
           ScrollTrigger.refresh();
         }
-      }, 160);
+      }, 150);
     };
 
     const observer = new ResizeObserver(scheduleRefresh);
@@ -64,7 +62,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.09,
+      lerp: 0.085,
       smoothWheel: true,
       syncTouch: false,
     });
@@ -91,28 +89,6 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      lenisRef.current?.resize();
-      ScrollTrigger.refresh();
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [xrayEnabled]);
-
-  useEffect(() => {
-    const lenis = lenisRef.current;
-    if (defenseOpen) {
-      lenis?.stop();
-      document.documentElement.style.overflow = "hidden";
-    } else {
-      lenis?.start();
-      document.documentElement.style.overflow = "";
-    }
-    return () => {
-      document.documentElement.style.overflow = "";
-    };
-  }, [defenseOpen]);
-
   const scrollTo = useCallback((target: string | HTMLElement | number, offset = -76) => {
     const lenis = lenisRef.current;
     if (lenis) {
@@ -136,8 +112,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo }}>
-      {children}
-    </SmoothScrollContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollContext.Provider value={{ scrollTo }}>
+        {children}
+      </SmoothScrollContext.Provider>
+    </MotionConfig>
   );
 }

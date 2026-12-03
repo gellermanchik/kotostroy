@@ -1,55 +1,34 @@
 import type { Metadata } from "next";
-import { Golos_Text, Martian_Mono, Unbounded } from "next/font/google";
-import { ClientShell } from "@/components/providers/ClientShell";
+import { Onest, Wix_Madefor_Display } from "next/font/google";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
 
-const unbounded = Unbounded({
+const onest = Onest({
   subsets: ["cyrillic", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-unbounded",
+  variable: "--font-onest",
   display: "swap",
 });
 
-const golos = Golos_Text({
+const wixDisplay = Wix_Madefor_Display({
   subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-golos",
-  display: "swap",
-});
-
-const martianMono = Martian_Mono({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-martian-mono",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-wix",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kotostroy.ru"),
-  title: "КОТОСТРОЙ: архитектурные домики и башни для котов из фанеры",
+  title: "Котострой: дизайнерские башни для котов из гнутой фанеры",
   description:
-    "Кошачьи башни бизнес-класса из гнутой берёзовой фанеры 15 мм и войлока 6 мм. Тест нагрузки 14 кг, сборка за 7 минут, шоурум на Хлебозаводе и доставка СДЭК.",
+    "Архитектурные домики и башни для котов из гнутой берёзовой фанеры 15 мм и мериносового войлока 6 мм. Тест нагрузки 14 кг, сборка за 7 минут и 14 дней тест-драйва дома.",
   openGraph: {
-    title: "КОТОСТРОЙ: ЖК бизнес-класса для кота без плюша и ипотеки",
+    title: "Котострой: дом бизнес-класса для кота без плюша и ипотеки",
     description:
-      "Архитектурные башни из гнутой берёзовой фанеры 15 мм и мериносового войлока 6 мм. Партия #04, тест нагрузки 14 кг, сборка за 7 минут.",
+      "Дизайнерские башни для котов из гнутой фанеры 15 мм и мериносового войлока. От 11 900 ₽, доставка по всей России.",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/images/hero-tower.jpg", width: 1376, height: 768, alt: "КОТОСТРОЙ башня для кота" }],
-  },
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "ООО «КОТОСТРОЙ ДЕВЕЛОПМЕНТ»",
-  description: "Архитектурные башни для котов из гнутой берёзовой фанеры 15 мм и мериносового войлока 6 мм.",
-  email: "sales@kotostroy.ru",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Москва",
-    streetAddress: "ул. Новодмитровская, 1с23, Хлебозавод, павильон 4",
-    addressCountry: "RU",
+    images: [{ url: "/images/hero-tower.jpg", width: 1376, height: 768, alt: "Котострой" }],
   },
 };
 
@@ -59,18 +38,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ru"
-      className={`${unbounded.variable} ${golos.variable} ${martianMono.variable}`}
-    >
-      <body className="min-h-screen bg-[var(--color-plaster)] font-sans text-[var(--color-ink)] antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
-        <ClientShell>{children}</ClientShell>
+    <html lang="ru" className={`${onest.variable} ${wixDisplay.variable}`}>
+      <body className="min-h-screen bg-[#FFFDF9] font-sans text-[#19231B] antialiased selection:bg-[#D94E2A] selection:text-white">
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );

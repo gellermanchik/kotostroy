@@ -5,97 +5,98 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SETTLEMENT_STEPS } from "@/data/specs-and-reviews";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { XRaySection } from "@/components/ui/XRaySection";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function SettlementProcess() {
-  const scopeRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".js-step-card", {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".js-steps-grid",
+            start: "top 82%",
+            once: true,
+          },
+        });
+
         gsap.fromTo(
-          "[data-axis-fill]",
+          ".js-step-line",
           { scaleX: 0 },
           {
             scaleX: 1,
             ease: "none",
-            transformOrigin: "left center",
             scrollTrigger: {
-              trigger: scopeRef.current,
+              trigger: ".js-steps-grid",
               start: "top 75%",
-              end: "bottom 55%",
-              scrub: 0.4,
+              end: "bottom 65%",
+              scrub: 0.6,
             },
           }
         );
-
-        gsap.from("[data-step-item]", {
-          y: 18,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: scopeRef.current,
-            start: "top 78%",
-            once: true,
-          },
-        });
       });
+
+      return () => mm.revert();
     },
-    { scope: scopeRef }
+    { scope: sectionRef }
   );
 
   return (
-    <XRaySection id="process" xrayKey="process" className="border-b border-[var(--color-grid)]">
-      <div ref={scopeRef} className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <SectionHeader
-          sheetCode="ЛИСТ А-06 · ДОРОЖНАЯ КАРТА ЗАСЕЛЕНИЯ"
-          axisMark="СХЕМА РАБОТЫ · 4 ЭТАПА"
-          title="От бронирования до новоселья за 4 шага."
-          lead="Прозрачный график без скрытых доплат, сложного монтажа и сюрпризов при получении."
-        />
-
-        {/* Scroll-scrubbed architectural progress bar */}
-        <div className="mt-10 hidden lg:block">
-          <div className="relative h-1 w-full bg-[var(--color-grid)]">
-            <div
-              data-axis-fill
-              className="absolute inset-0 bg-[var(--color-stamp)]"
-            />
-          </div>
+    <section ref={sectionRef} id="process" className="scroll-mt-24 bg-[#F6F2EA] py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-[clamp(2rem,4.3vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#19231B]">
+            Как кот переезжает в новую башню
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#566258] md:text-lg">
+            От выбора цвета до первого вечернего тыгыдыка четыре простых шага и семь минут с
+            шестигранником.
+          </p>
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {SETTLEMENT_STEPS.map((step) => (
-            <div
-              key={step.code}
-              data-step-item
-              className="flex flex-col justify-between border border-[var(--color-grid-strong)] bg-[var(--color-plaster-elevated)] p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--color-grid)] pb-3 font-mono text-[11px] uppercase tracking-[0.1em]">
-                  <span className="font-semibold text-[var(--color-stamp)]">{step.code}</span>
-                  <span className="text-[var(--color-ink-muted)]">{step.timing}</span>
+        {/* Animated progress track on desktop */}
+        <div className="relative mt-12 hidden h-1 w-full overflow-hidden rounded-full bg-black/[0.08] lg:block">
+          <div className="js-step-line h-full w-full origin-left rounded-full bg-[#C6411E]" />
+        </div>
+
+        <div className="js-steps-grid mt-8 grid gap-5 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4">
+          {SETTLEMENT_STEPS.map((step, index) => {
+            const num = String(index + 1).padStart(2, "0");
+            return (
+              <article
+                key={step.code}
+                className="js-step-card flex flex-col justify-between rounded-[28px] bg-white p-6 shadow-xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-3xl font-extrabold text-[#C6411E]">
+                      {num}
+                    </span>
+                    <span className="rounded-full bg-[#ECF1E6] px-3 py-1 text-xs font-semibold text-[#19261C]">
+                      {step.timing}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-display text-lg font-bold leading-snug text-[#19231B]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#566258]">
+                    {step.description}
+                  </p>
                 </div>
-                <h3 className="mt-4 font-display text-base font-semibold leading-snug text-[var(--color-ink)]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-[1.6] text-[var(--color-ink-muted)]">
-                  {step.description}
-                </p>
-              </div>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
-    </XRaySection>
+    </section>
   );
 }

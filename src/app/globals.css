@@ -1,33 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-plaster: #F4F1EA;
-  --color-plaster-elevated: #FAF8F4;
-  --color-plaster-sunk: #E9E3D7;
-  --color-ink: #17181A;
-  --color-ink-muted: #52555A;
-  --color-grid: #D5CEC0;
-  --color-grid-strong: #B8AF9F;
-  --color-birch: #DFC59F;
-  --color-walnut: #6B4A35;
-  --color-oak: #E4DAC8;
-  --color-felt-oat: #E7DEC8;
-  --color-felt-graphite: #3A3D42;
-  --color-felt-terracotta: #B9583B;
-  --color-stamp: #C84628;
-  --color-stamp-hover: #A8381E;
-  --color-blueprint-bg: #1B2838;
-  --color-blueprint-line: #8CB8E8;
-  --color-blueprint-grid: #293D55;
+  --color-cream: #FFFDF9;
+  --color-warm: #F6F2EA;
+  --color-sage: #ECF1E6;
+  --color-forest: #19261C;
+  --color-forest-soft: #243628;
+  --color-ink: #19231B;
+  --color-muted: #566258;
+  --color-coral: #C6411E;
+  --color-coral-hover: #AA3516;
+  --color-honey: #F2B749;
+  --color-honey-soft: #FFF2D6;
 
-  --font-display: var(--font-unbounded), system-ui, sans-serif;
-  --font-sans: var(--font-golos), system-ui, sans-serif;
-  --font-mono: var(--font-martian-mono), ui-monospace, monospace;
+  --font-display: var(--font-wix), system-ui, sans-serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: var(--color-plaster);
+    background-color: var(--color-cream);
     color: var(--color-ink);
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
@@ -35,49 +27,32 @@
   }
 
   body {
-    background-color: var(--color-plaster);
+    background-color: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-sans);
     overflow-x: clip;
   }
-
-  ::selection {
-    background-color: var(--color-stamp);
-    color: var(--color-plaster-elevated);
-  }
 }
 
-.drafting-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-grid) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-grid) 45%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.blueprint-grid {
-  background-color: var(--color-blueprint-bg);
-  background-image:
-    linear-gradient(to right, var(--color-blueprint-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-blueprint-grid) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-@keyframes thermal-print {
+@keyframes marquee-scroll {
   from {
-    clip-path: inset(0 0 100% 0);
+    transform: translateX(0);
   }
   to {
-    clip-path: inset(0 0 0% 0);
+    transform: translateX(-50%);
   }
 }
 
-.animate-thermal-print {
-  animation: thermal-print 1.25s steps(24, end) forwards;
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-thermal-print {
+  .animate-marquee {
     animation: none;
-    clip-path: inset(0 0 0% 0);
   }
 }
