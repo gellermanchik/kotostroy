@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import {
   BATCH_META,
   computeAddonsSum,
@@ -73,7 +73,13 @@ export function CartDrawer() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       if (!skipRestoreFocusRef.current) {
-        previouslyFocused?.focus({ preventScroll: true });
+        if (previouslyFocused && previouslyFocused.isConnected) {
+          previouslyFocused.focus({ preventScroll: true });
+        } else {
+          document
+            .querySelector<HTMLElement>('[data-cart-trigger="true"]')
+            ?.focus({ preventScroll: true });
+        }
       }
       skipRestoreFocusRef.current = false;
     };
@@ -103,7 +109,7 @@ export function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setCartOpen(false)}
-            className="absolute inset-0 bg-[#181715]/55 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#141311]/60 backdrop-blur-xs"
           />
 
           <motion.div
@@ -112,76 +118,71 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.24, ease: EASE }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col overscroll-contain bg-[#FAF8F4] shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col overscroll-contain border-l border-[#141311]/12 bg-[#F6F3EC] shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#181715]/10 px-6 py-5">
-              <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-4 w-4 text-[#181715]" />
+            <div className="flex items-center justify-between border-b border-[#141311]/12 px-6 py-5">
+              <div className="flex items-baseline gap-2.5">
                 <h2
                   id="cart-drawer-title"
-                  className="font-display text-lg font-extrabold text-[#181715]"
+                  className="font-display text-xl font-extrabold text-[#141311]"
                 >
                   Ваш комплект
                 </h2>
-                {totals.totalItems > 0 ? (
-                  <span className="rounded-full bg-[#181715] px-2 py-0.5 text-[11px] font-bold text-white">
-                    {totals.totalItems}
-                  </span>
-                ) : null}
+                <span className="text-xs font-semibold text-[#5C5852]">
+                  {totals.totalItems} шт.
+                </span>
               </div>
               <button
                 ref={closeBtnRef}
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Закрыть корзину"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#181715]/12 bg-white text-[#181715] hover:border-[#181715]"
+                className="flex h-9 w-9 items-center justify-center border border-[#141311]/15 bg-white text-[#141311] transition-colors hover:border-[#141311]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Bundle discount indicator */}
-            <div className="border-b border-[#181715]/[0.08] bg-[#F2EEE7] px-6 py-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#181715]">
-                <Tag className="h-3.5 w-3.5 shrink-0 text-[#B84426]" />
-                {totals.totalItems >= 2 ? (
-                  <span>
-                    Скидка {BATCH_META.bundleDiscountPct}% за комплект применена (выгода{" "}
-                    {formatRub(totals.discountRub)})
-                  </span>
-                ) : (
-                  <span>
-                    Добавьте от 2 предметов и получите скидку {BATCH_META.bundleDiscountPct}% на
-                    весь комплект
-                  </span>
-                )}
-              </div>
+            <div className="border-b border-[#141311]/10 bg-[#ECE7DD] px-6 py-3 text-xs font-medium text-[#141311]">
+              {totals.totalItems >= 2 ? (
+                <span>
+                  Скидка {BATCH_META.bundleDiscountPct}% за комплект применена (выгода{" "}
+                  <strong className="font-semibold text-[#9A351A]">
+                    {formatRub(totals.discountRub)}
+                  </strong>
+                  )
+                </span>
+              ) : (
+                <span>
+                  При заказе от 2 предметов действует скидка {BATCH_META.bundleDiscountPct}% на весь
+                  комплект
+                </span>
+              )}
             </div>
 
             {/* Items */}
             <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
               {cartItems.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F2EEE7] text-[#5E5B55]">
-                    <ShoppingBag className="h-6 w-6" />
-                  </div>
-                  <p className="mt-4 font-display text-base font-bold text-[#181715]">
+                  <ShoppingBag className="h-7 w-7 text-[#5C5852]" />
+                  <p className="mt-4 font-display text-lg font-bold text-[#141311]">
                     Комплект пока пуст
                   </p>
-                  <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#5E5B55]">
-                    Выберите башню, настенный мост, капсулу или сменный блок сизаля в коллекции.
+                  <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#5C5852]">
+                    Выберите башню, настенный маршрут, капсулу или сменный блок сизаля в коллекции.
                   </p>
                   <button
                     type="button"
                     onClick={() => handleJump("#collection")}
-                    className="mt-5 rounded-full bg-[#181715] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2F2D2A]"
+                    className="mt-6 bg-[#141311] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#2A2825]"
                   >
                     Открыть коллекцию
                   </button>
                 </div>
               ) : (
-                <ul className="space-y-3.5">
+                <ul className="divide-y divide-[#141311]/12">
                   {cartItems.map((item) => {
                     const product = getProductById(item.productId);
                     const wood = getWoodById(item.woodFinish);
@@ -195,16 +196,13 @@ export function CartDrawer() {
                           : product.categoryLabel;
 
                     return (
-                      <li
-                        key={item.key}
-                        className="flex gap-3.5 rounded-2xl border border-[#181715]/[0.08] bg-white p-3.5"
-                      >
-                        <div className="relative h-18 w-18 shrink-0 overflow-hidden rounded-xl bg-[#F2EEE7]">
+                      <li key={item.key} className="flex gap-4 py-5 first:pt-0">
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-[#ECE7DD]">
                           <Image
                             src={product.image}
                             alt={product.imageAlt}
                             fill
-                            sizes="72px"
+                            sizes="80px"
                             className="object-cover"
                           />
                         </div>
@@ -212,12 +210,12 @@ export function CartDrawer() {
                         <div className="flex flex-1 flex-col justify-between">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <h3 className="font-display text-sm font-bold text-[#181715]">
+                              <h3 className="font-display text-sm font-bold text-[#141311]">
                                 {product.name}
                               </h3>
-                              <p className="mt-0.5 text-[11px] text-[#5E5B55]">{finishCaption}</p>
+                              <p className="mt-0.5 text-xs text-[#5C5852]">{finishCaption}</p>
                               {item.addons.length > 0 ? (
-                                <p className="mt-1 text-[11px] font-medium text-[#B84426]">
+                                <p className="mt-1 text-xs font-medium text-[#B84426]">
                                   +{" "}
                                   {item.addons
                                     .map((id) => getAddonById(id)?.shortName)
@@ -230,36 +228,37 @@ export function CartDrawer() {
                               type="button"
                               onClick={() => removeFromCart(item.key)}
                               aria-label={`Удалить ${product.name}`}
-                              className="p-1 text-[#5E5B55] transition-colors hover:text-[#B84426]"
+                              className="p-1 text-[#5C5852] transition-colors hover:text-[#B84426]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
 
                           <div className="mt-3 flex items-center justify-between gap-2">
-                            <div className="inline-flex items-center gap-1 rounded-full bg-[#F2EEE7] px-1.5 py-0.5">
+                            <div className="inline-flex items-center border border-[#141311]/15 bg-white">
                               <button
                                 type="button"
                                 onClick={() => updateCartQuantity(item.key, -1)}
                                 aria-label="Уменьшить количество"
-                                className="flex h-6 w-6 items-center justify-center rounded-full text-[#181715] hover:bg-white"
+                                className="flex h-7 w-7 items-center justify-center text-[#141311] hover:bg-[#ECE7DD]"
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="min-w-[20px] text-center text-xs font-bold text-[#181715]">
+                              <span className="min-w-[26px] text-center text-xs font-bold tabular-nums text-[#141311]">
                                 {item.quantity}
                               </span>
                               <button
                                 type="button"
+                                disabled={item.quantity >= 10}
                                 onClick={() => updateCartQuantity(item.key, 1)}
                                 aria-label="Увеличить количество"
-                                className="flex h-6 w-6 items-center justify-center rounded-full text-[#181715] hover:bg-white"
+                                className="flex h-7 w-7 items-center justify-center text-[#141311] hover:bg-[#ECE7DD] disabled:cursor-not-allowed disabled:opacity-35"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
                             </div>
 
-                            <span className="font-display text-sm font-extrabold text-[#181715]">
+                            <span className="font-display text-sm font-extrabold tabular-nums text-[#141311]">
                               {formatRub(itemUnitPrice * item.quantity)}
                             </span>
                           </div>
@@ -273,29 +272,29 @@ export function CartDrawer() {
 
             {/* Footer totals */}
             {cartItems.length > 0 ? (
-              <div className="border-t border-[#181715]/10 bg-white px-6 py-5">
+              <div className="border-t border-[#141311]/12 bg-white px-6 py-5">
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between text-[#5E5B55]">
+                  <div className="flex justify-between text-[#5C5852]">
                     <span>Позиции ({totals.totalItems} шт.)</span>
                     <span>{formatRub(totals.subtotal)}</span>
                   </div>
                   {totals.discountRub > 0 ? (
-                    <div className="flex justify-between font-semibold text-[#181715]">
+                    <div className="flex justify-between font-semibold text-[#141311]">
                       <span>Скидка {BATCH_META.bundleDiscountPct}% за комплект</span>
                       <span className="text-[#B84426]">-{formatRub(totals.discountRub)}</span>
                     </div>
                   ) : null}
-                  <div className="flex items-baseline justify-between border-t border-[#181715]/10 pt-3">
-                    <span className="text-sm font-semibold text-[#181715]">
+                  <div className="flex items-baseline justify-between border-t border-[#141311]/12 pt-3">
+                    <span className="text-sm font-semibold text-[#141311]">
                       Итого (без доставки)
                     </span>
                     <NumberDisplay
                       value={totals.finalTotal}
                       kind="rub"
-                      className="font-display text-2xl font-extrabold text-[#181715]"
+                      className="font-display text-2xl font-extrabold text-[#141311]"
                     />
                   </div>
-                  <p className="text-[#5E5B55]">
+                  <p className="text-[#5C5852]">
                     Или Долями: 4 платежа по {formatRub(dolyamiPayment)} без переплаты
                   </p>
                 </div>
@@ -303,7 +302,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={() => handleJump("#order")}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#B84426] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#9B361C]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 bg-[#B84426] px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A]"
                 >
                   Перейти к брони комплекта
                   <ArrowRight className="h-4 w-4" />

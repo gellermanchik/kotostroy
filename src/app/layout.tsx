@@ -21,14 +21,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://kotostroy.ru"),
   title: "котострой. Архитектурная мебель для котов из гнутой фанеры",
   description:
-    "Московская мастерская мебели для котов: башни, настенные маршруты, капсулы и сменные блоки из берёзовой фанеры 15 мм и мериносового войлока 6 мм.",
+    "Московская столярная мастерская мебели для котов: башни, настенные маршруты, капсулы и сменные блоки из гнутой берёзы 15 мм и мериносового войлока 6 мм.",
   openGraph: {
-    title: "котострой. Архитектурная мебель для котов",
+    title: "котострой. Не прячьте домик кота за шторой",
     description:
       "Гнутая берёзовая фанера 15 мм, мериносовый войлок 6 мм, тест нагрузки до 16 кг и 14 дней тест-драйва дома.",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/images/studio-birch.jpg", width: 1200, height: 900, alt: "котострой." }],
+    images: [{ url: "/images/hero-campaign.jpg", width: 1376, height: 768, alt: "котострой." }],
   },
 };
 
@@ -39,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={`${onest.variable} ${wixDisplay.variable}`}>
-      <body className="min-h-screen bg-[#FAF8F4] font-sans text-[#181715] antialiased selection:bg-[#B84426] selection:text-white">
+      <body className="min-h-screen bg-[#F6F3EC] font-sans text-[#141311] antialiased selection:bg-[#B84426] selection:text-white">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

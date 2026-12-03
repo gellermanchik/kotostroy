@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import {
   BATCH_META,
   CATALOG_ADDONS,
@@ -52,6 +52,7 @@ export function ContractSection() {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<string | null>(null);
   const [confirmedState, setConfirmedState] = useState<{
     lead: LeadRecord;
     selectionKey: string;
@@ -85,20 +86,24 @@ export function ContractSection() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
+    setInvalidField(null);
 
     const trimmedOwner = ownerName.trim();
     const trimmedCat = catNameDraft.trim();
     const trimmedContact = contact.trim();
 
     if (trimmedOwner.length < 2) {
+      setInvalidField("ownerName");
       setErrorMsg("Укажите, пожалуйста, как к вам обращаться.");
       return;
     }
     if (trimmedCat.length < 1) {
+      setInvalidField("catName");
       setErrorMsg("Напишите кличку кота, чтобы мы знали, для кого готовим заказ.");
       return;
     }
     if (trimmedContact.length < 4) {
+      setInvalidField("contact");
       setErrorMsg("Укажите номер телефона или Telegram в формате @username.");
       return;
     }
@@ -138,8 +143,9 @@ export function ContractSection() {
         }),
       });
 
-      const data = (await res.json()) as { lead?: LeadRecord; error?: string };
+      const data = (await res.json()) as { lead?: LeadRecord; error?: string; field?: string };
       if (!res.ok || !data.lead) {
+        setInvalidField(data.field ?? null);
         setErrorMsg(data.error ?? "Не удалось отправить заявку. Проверьте контакт и попробуйте снова.");
         return;
       }
@@ -160,45 +166,45 @@ export function ContractSection() {
     setContact("");
     setComment("");
     setErrorMsg(null);
+    setInvalidField(null);
   };
 
   return (
-    <section id="order" className="scroll-mt-20 bg-[#FAF8F4] py-16 md:py-24">
+    <section id="order" className="scroll-mt-16 bg-[#F6F3EC] py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="grid overflow-hidden rounded-3xl border border-[#181715]/[0.08] bg-white lg:grid-cols-12">
-          {/* Left: Unified Architectural Receipt (Syncs Automatically With Cart or Studio) */}
-          <div className="flex flex-col justify-between bg-[#181715] p-7 text-[#FAF8F4] sm:p-9 lg:col-span-5">
+        <div className="grid border border-[#141311]/12 bg-white lg:grid-cols-12">
+          {/* Left: Sharp Obsidian Architectural Receipt */}
+          <div className="flex flex-col justify-between bg-[#141311] p-7 text-[#F6F3EC] sm:p-10 lg:col-span-5">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-4 text-xs">
+                <span className="text-white/60">
                   Партия {BATCH_META.batchNumber} · отгрузка {BATCH_META.shipDay}
                 </span>
                 {useCartBundle ? (
                   <button
                     type="button"
                     onClick={() => setCartOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-white/85 hover:border-white/40 hover:text-white"
+                    className="border-b border-white/40 pb-0.5 font-semibold text-white hover:border-[#E07658] hover:text-[#E07658]"
                   >
-                    <ShoppingBag className="h-3 w-3" />
                     Изменить ({bundleTotals.totalItems})
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => scrollToSection("#collection")}
-                    className="text-[11px] font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline"
+                    className="border-b border-white/40 pb-0.5 font-semibold text-white hover:border-[#E07658] hover:text-[#E07658]"
                   >
                     Изменить модель
                   </button>
                 )}
               </div>
 
-              <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-                {useCartBundle ? "Ваш комплект к брони" : "Выбранная башня"}
+              <h2 className="mt-6 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+                {useCartBundle ? "Ваш комплект к брони" : "Выбранная модель"}
               </h2>
 
               {useCartBundle ? (
-                <div className="mt-6 space-y-3">
+                <div className="mt-6 divide-y divide-white/12">
                   {cartItems.map((item) => {
                     const product = getProductById(item.productId);
                     const w = getWoodById(item.woodFinish);
@@ -212,11 +218,8 @@ export function ContractSection() {
                           : product.categoryLabel;
 
                     return (
-                      <div
-                        key={item.key}
-                        className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#242220] p-3.5"
-                      >
-                        <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-[#181715]">
+                      <div key={item.key} className="flex items-center gap-4 py-4 first:pt-0">
+                        <div className="relative h-14 w-16 shrink-0 overflow-hidden bg-[#1E1C19]">
                           <Image
                             src={product.image}
                             alt={product.imageAlt}
@@ -229,11 +232,9 @@ export function ContractSection() {
                           <p className="truncate font-display text-sm font-bold text-white">
                             {product.name} {item.quantity > 1 ? `× ${item.quantity}` : ""}
                           </p>
-                          <p className="mt-0.5 truncate text-[11px] text-white/65">
-                            {finishCaption}
-                          </p>
+                          <p className="mt-0.5 truncate text-xs text-white/60">{finishCaption}</p>
                           {item.addons.length > 0 ? (
-                            <p className="mt-0.5 truncate text-[11px] text-[#E07658]">
+                            <p className="mt-0.5 truncate text-xs text-[#E07658]">
                               +{" "}
                               {item.addons
                                 .map((id) => getAddonById(id)?.shortName)
@@ -242,7 +243,7 @@ export function ContractSection() {
                             </p>
                           ) : null}
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-white">
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-white">
                           {formatRub(unitWithAddons * item.quantity)}
                         </span>
                       </div>
@@ -250,8 +251,8 @@ export function ContractSection() {
                   })}
 
                   {bundleTotals.discountRub > 0 ? (
-                    <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#242220] px-4 py-2.5 text-xs">
-                      <span className="text-white/80">
+                    <div className="flex items-center justify-between pt-4 text-xs">
+                      <span className="text-white/75">
                         Скидка {BATCH_META.bundleDiscountPct}% за комплект
                       </span>
                       <span className="font-bold text-[#E07658]">
@@ -262,13 +263,13 @@ export function ContractSection() {
                 </div>
               ) : (
                 <>
-                  <div className="mt-6 flex items-center gap-4 rounded-2xl border border-white/10 bg-[#242220] p-4">
-                    <div className="relative h-18 w-22 shrink-0 overflow-hidden rounded-xl bg-[#181715]">
+                  <div className="mt-6 flex items-center gap-4 border-b border-white/12 pb-5">
+                    <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-[#1E1C19]">
                       <Image
                         src={unit.image}
                         alt={unit.imageAlt}
                         fill
-                        sizes="88px"
+                        sizes="80px"
                         className="object-cover"
                       />
                     </div>
@@ -285,7 +286,7 @@ export function ContractSection() {
                       <span className="text-white/60">Дерево</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3 w-3 rounded-full border border-white/40"
+                          className="h-3 w-4 border border-white/30"
                           style={{ backgroundColor: wood.swatchHex }}
                         />
                         {wood.name}
@@ -295,16 +296,19 @@ export function ContractSection() {
                       <span className="text-white/60">Войлок</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3 w-3 rounded-full border border-white/40"
+                          className="h-3 w-4 border border-white/30"
                           style={{ backgroundColor: felt.swatchHex }}
                         />
                         {felt.name}
                       </span>
                     </div>
                     {selectedAddons.length > 0 ? (
-                      <div className="border-t border-white/10 pt-2.5">
+                      <div className="border-t border-white/12 pt-2.5">
                         {selectedAddons.map((addon) => (
-                          <div key={addon.id} className="flex items-center justify-between text-xs py-0.5">
+                          <div
+                            key={addon.id}
+                            className="flex items-center justify-between py-0.5 text-xs"
+                          >
                             <span className="text-white/80">{addon.shortName}</span>
                             <span className="font-semibold text-white">
                               +{formatRub(addon.price)}
@@ -318,8 +322,8 @@ export function ContractSection() {
               )}
             </div>
 
-            <div className="mt-8 border-t border-white/12 pt-5">
-              <div className="mb-2.5 flex items-center justify-between gap-3 text-xs text-white/70">
+            <div className="mt-10 border-t border-white/15 pt-5">
+              <div className="mb-3 flex items-center justify-between gap-3 text-xs text-white/70">
                 <span>{deliverySummaryLine}</span>
                 <span className="font-semibold text-white">
                   {deliveryCostRub === 0 ? "0 ₽" : `+${formatRub(deliveryCostRub)}`}
@@ -334,42 +338,42 @@ export function ContractSection() {
                   className="font-display text-3xl font-extrabold text-white"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-white/70">
+              <p className="mt-1.5 text-xs text-white/60">
                 Долями: 4 платежа по {formatRub(dolyami)} · 300 ₽ в приют
               </p>
             </div>
           </div>
 
-          {/* Right: Clean No-Prepayment Reservation Form */}
-          <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
+          {/* Right: Clean No-Prepayment Reservation Form (ZERO Pill Delivery Tabs) */}
+          <div className="flex flex-col justify-center p-7 sm:p-11 lg:col-span-7">
             {activeConfirmation ? (
-              <div className="rounded-2xl bg-[#FAF8F4] p-7 sm:p-8">
+              <div>
                 <CheckCircle2 className="h-8 w-8 text-[#B84426]" />
-                <h3 className="mt-4 font-display text-2xl font-extrabold text-[#181715]">
+                <h3 className="mt-4 font-display text-2xl font-extrabold text-[#141311] sm:text-3xl">
                   Заказ для питомца {quoteName(activeConfirmation.catName)} забронирован
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5E5B55]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#5C5852]">
                   {activeConfirmation.ownerName}, мы зафиксировали{" "}
                   {activeConfirmation.items.length > 0
                     ? `ваш комплект (${activeConfirmation.items.reduce((s, i) => s + i.quantity, 0)} шт.)`
                     : `${quoteName(getUnitById(activeConfirmation.unitId).name)} (${getWoodById(activeConfirmation.woodFinish).name.toLowerCase()}, ${getFeltById(activeConfirmation.feltColor).name.toLowerCase()})`}
                   . Напишем на{" "}
-                  <span className="font-semibold text-[#181715]">
+                  <span className="font-semibold text-[#141311]">
                     {activeConfirmation.contact}
                   </span>{" "}
                   в течение 15 минут, чтобы согласовать доставку.
                 </p>
 
-                <div className="mt-5 grid gap-3 rounded-xl border border-[#181715]/10 bg-white p-4 sm:grid-cols-2">
+                <div className="mt-6 grid gap-4 border-y border-[#141311]/12 py-5 sm:grid-cols-2">
                   <div>
-                    <span className="block text-[11px] text-[#5E5B55]">Номер брони</span>
-                    <span className="mt-0.5 block font-display text-lg font-bold text-[#181715]">
+                    <span className="block text-xs text-[#5C5852]">Номер брони</span>
+                    <span className="mt-1 block font-display text-xl font-bold text-[#141311]">
                       {activeConfirmation.contractNumber}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#5E5B55]">Итого с доставкой</span>
-                    <span className="mt-0.5 block font-display text-lg font-bold text-[#181715]">
+                    <span className="block text-xs text-[#5C5852]">Итого с доставкой</span>
+                    <span className="mt-1 block font-display text-xl font-bold text-[#141311]">
                       {formatRub(activeConfirmation.totalPrice)}
                     </span>
                   </div>
@@ -378,21 +382,22 @@ export function ContractSection() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#181715] px-5 py-3 text-xs font-semibold text-white hover:bg-[#2F2D2A]"
+                  className="mt-7 inline-flex items-center gap-2 bg-[#141311] px-6 py-3.5 text-xs font-semibold text-white hover:bg-[#2A2825]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Оформить ещё одну бронь
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 <div>
-                  <h3 className="font-display text-2xl font-extrabold text-[#181715] sm:text-3xl">
+                  <h3 className="font-display text-2xl font-extrabold text-[#141311] sm:text-3xl">
                     Забронируйте без предоплаты
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5E5B55]">
-                    Оставьте контакты: менеджер свяжется в течение 15 минут, сверит оттенок шпона
-                    под ваш интерьер и пришлёт ссылку на оплату или Долями.
+                  <p className="mt-2 text-sm leading-relaxed text-[#5C5852]">
+                    Бронь удерживает место в партии {BATCH_META.batchNumber} на 24 часа без списания
+                    денег. Менеджер сверит оттенок шпона под ваш паркет и пришлёт ссылку на оплату
+                    или Долями.
                   </p>
                 </div>
 
@@ -409,14 +414,15 @@ export function ContractSection() {
                   />
                 </div>
 
+                {/* Clean Underlined Architectural Delivery Selector */}
                 <div>
-                  <span className="block text-xs font-semibold text-[#181715]">
+                  <span className="block text-xs font-semibold text-[#141311]">
                     Способ получения
                   </span>
                   <div
                     role="group"
                     aria-label="Способ получения заказа"
-                    className="mt-2 flex flex-wrap gap-2"
+                    className="mt-2.5 flex gap-x-7 overflow-x-auto whitespace-nowrap border-b border-[#141311]/12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   >
                     {DELIVERY_OPTIONS.map((opt) => {
                       const active = opt.id === deliveryMode;
@@ -427,10 +433,10 @@ export function ContractSection() {
                           aria-pressed={active}
                           onClick={() => setDeliveryMode(opt.id)}
                           className={cn(
-                            "rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-150",
+                            "shrink-0 border-b-2 pb-3 text-xs font-semibold transition-colors duration-150 sm:text-sm",
                             active
-                              ? "border-[#181715] bg-[#181715] text-white"
-                              : "border-[#181715]/12 bg-[#FAF8F4] text-[#5E5B55] hover:border-[#181715]/35 hover:text-[#181715]"
+                              ? "border-[#141311] text-[#141311]"
+                              : "border-transparent text-[#5C5852] hover:text-[#141311]"
                           )}
                         >
                           {opt.label}
@@ -440,9 +446,9 @@ export function ContractSection() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="owner-name" className="block text-xs font-semibold text-[#181715]">
+                    <label htmlFor="owner-name" className="block text-xs font-semibold text-[#141311]">
                       Ваше имя
                     </label>
                     <input
@@ -450,16 +456,18 @@ export function ContractSection() {
                       name="ownerName"
                       type="text"
                       required
+                      maxLength={80}
                       autoComplete="name"
+                      aria-invalid={invalidField === "ownerName"}
                       placeholder="Например, Алина"
                       value={ownerName}
                       onChange={(e) => setOwnerName(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="cat-name" className="block text-xs font-semibold text-[#181715]">
+                    <label htmlFor="cat-name" className="block text-xs font-semibold text-[#141311]">
                       Кличка главного жильца
                     </label>
                     <input
@@ -467,19 +475,21 @@ export function ContractSection() {
                       name="catName"
                       type="text"
                       required
+                      maxLength={60}
+                      aria-invalid={invalidField === "catName"}
                       placeholder="Например, Аркадий"
                       value={catNameDraft}
                       onChange={(e) => setCatNameDraft(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="contact-field"
-                      className="block text-xs font-semibold text-[#181715]"
+                      className="block text-xs font-semibold text-[#141311]"
                     >
                       Телефон или Telegram
                     </label>
@@ -488,18 +498,20 @@ export function ContractSection() {
                       name="contact"
                       type="text"
                       required
+                      maxLength={80}
                       autoComplete="tel"
+                      aria-invalid={invalidField === "contact"}
                       placeholder="+7 (999) 123-45-67 или @username"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="comment-field"
-                      className="block text-xs font-semibold text-[#181715]"
+                      className="block text-xs font-semibold text-[#141311]"
                     >
                       Город или пожелание (необязательно)
                     </label>
@@ -507,10 +519,11 @@ export function ContractSection() {
                       id="comment-field"
                       name="comment"
                       type="text"
+                      maxLength={300}
                       placeholder="Например, Казань, этаж 7"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#181715]/15 bg-[#FAF8F4] px-4 py-3 text-sm text-[#181715] placeholder:text-[#5E5B55] focus:border-[#B84426] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]/30"
+                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
                 </div>
@@ -518,7 +531,7 @@ export function ContractSection() {
                 {errorMsg ? (
                   <div
                     role="alert"
-                    className="rounded-xl bg-[#FCECE7] px-4 py-2.5 text-sm font-medium text-[#9B2D12]"
+                    className="bg-[#FCECE7] px-4 py-3 text-sm font-medium text-[#9B2D12]"
                   >
                     {errorMsg}
                   </div>
@@ -527,7 +540,7 @@ export function ContractSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9B361C] disabled:opacity-65"
+                  className="inline-flex w-full items-center justify-center gap-2.5 bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A] disabled:opacity-65"
                 >
                   {submitting ? (
                     <>
@@ -544,8 +557,8 @@ export function ContractSection() {
                   )}
                 </button>
 
-                <p className="text-center text-xs text-[#5E5B55]">
-                  Бронь держится 24 часа без оплаты · 14 дней тест-драйва · Гарантия 24 месяца
+                <p className="text-xs text-[#5C5852]">
+                  Бронь держится 24 часа без оплаты · 14 дней тест-драйва дома · Гарантия 24 месяца
                 </p>
               </form>
             )}

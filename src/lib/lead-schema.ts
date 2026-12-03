@@ -85,8 +85,8 @@ export const createLeadSchema = z.object({
     .default("")
     .transform((val) => val.replace(/[\x00-\x1F\x7F]/g, " ").trim()),
   unitId: z.enum(["studio-m1", "duplex-d2", "penthouse-p3"]).optional().default("duplex-d2"),
-  woodFinish: z.enum(["birch", "walnut", "oak"]).optional().default("walnut"),
-  feltColor: z.enum(["oat", "graphite", "terracotta"]).optional().default("graphite"),
+  woodFinish: z.enum(["birch", "walnut", "oak"]).optional().default("birch"),
+  feltColor: z.enum(["oat", "graphite", "terracotta"]).optional().default("oat"),
   addons: z.array(z.enum(ADDON_VALUES)).max(3).default([]),
   items: z.array(cartItemSchema).max(20).optional().default([]),
   utmSource: utmField("direct"),

@@ -18,7 +18,7 @@ export function BrandLogo({
       <span
         className={cn(
           "font-display text-[22px] font-extrabold tracking-[-0.045em]",
-          isLight ? "text-[#FAF8F4]" : "text-[#181715]"
+          isLight ? "text-[#F6F3EC]" : "text-[#141311]"
         )}
       >
         котострой
@@ -30,10 +30,10 @@ export function BrandLogo({
         <span
           className={cn(
             "mt-1.5 text-[11px] font-medium tracking-[0.02em]",
-            isLight ? "text-white/55" : "text-[#5E5B55]"
+            isLight ? "text-white/55" : "text-[#5C5852]"
           )}
         >
-          мастерская мебели для котов · москва
+          столярная мастерская · москва
         </span>
       ) : null}
     </span>
