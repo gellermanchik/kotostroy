@@ -135,7 +135,7 @@ export function InteractiveModals() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="relative z-10 max-h-[90dvh] w-full max-w-4xl overflow-y-auto overscroll-contain border border-[#141311]/15 bg-[#F6F3EC] shadow-2xl"
+            className="relative z-10 max-h-[90dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border border-[#141311]/15 bg-[#F6F3EC] shadow-2xl"
           >
             {activeModal.type === "product" ? (
               <ProductQuickViewContent
@@ -198,7 +198,7 @@ function ProductQuickViewContent({
           type="button"
           onClick={closeModal}
           aria-label="Закрыть карточку товара"
-          className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -206,7 +206,7 @@ function ProductQuickViewContent({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="relative aspect-[4/3] overflow-hidden bg-[#ECE7DD]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#ECE7DD]">
             <Image
               src={product.image}
               alt={product.imageAlt}
@@ -258,7 +258,7 @@ function ProductQuickViewContent({
                             aria-label={w.name}
                             onClick={() => setWoodId(w.id)}
                             className={cn(
-                              "flex h-7 w-11 items-center justify-center border transition-all",
+                              "flex h-8 w-11 items-center justify-center rounded-lg border transition-all",
                               active
                                 ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2 ring-offset-[#F6F3EC]"
                                 : "border-[#141311]/20 hover:border-[#141311]"
@@ -295,7 +295,7 @@ function ProductQuickViewContent({
                           aria-label={f.name}
                           onClick={() => setFeltId(f.id)}
                           className={cn(
-                            "flex h-7 w-11 items-center justify-center border transition-all",
+                            "flex h-8 w-11 items-center justify-center rounded-lg border transition-all",
                             active
                               ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2 ring-offset-[#F6F3EC]"
                               : "border-[#141311]/20 hover:border-[#141311]"
@@ -387,7 +387,7 @@ function ProductQuickViewContent({
                 closeModal();
                 addToCart(product.id, { woodFinish: woodId, feltColor: feltId, openDrawer: true });
               }}
-              className="inline-flex flex-1 items-center justify-center gap-2 bg-[#B84426] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A]"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B84426] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A]"
             >
               <ShoppingBag className="h-4 w-4" />
               Добавить в комплект
@@ -499,13 +499,13 @@ function CatQuizContent() {
           type="button"
           onClick={closeModal}
           aria-label="Закрыть тест подбора"
-          className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="mt-5 h-0.5 w-full overflow-hidden bg-[#141311]/12">
+      <div className="mt-5 h-1 w-full overflow-hidden rounded-sm bg-[#141311]/12">
         <div
           className="h-full origin-left bg-[#B84426] transition-transform duration-200"
           style={{ transform: `scaleX(${Math.min(step + 1, 3) / 3})` }}
@@ -529,7 +529,7 @@ function CatQuizContent() {
                 setStep(1);
               }}
               className={cn(
-                "border p-5 text-left transition-colors duration-150",
+                "rounded-xl border p-5 text-left transition-colors duration-150",
                 weight === opt.id
                   ? "border-[#141311] bg-[#ECE7DD]"
                   : "border-[#141311]/15 bg-white hover:border-[#141311]"
@@ -557,7 +557,7 @@ function CatQuizContent() {
                 setStep(2);
               }}
               className={cn(
-                "border p-5 text-left transition-colors duration-150",
+                "rounded-xl border p-5 text-left transition-colors duration-150",
                 habit === opt.id
                   ? "border-[#141311] bg-[#ECE7DD]"
                   : "border-[#141311]/15 bg-white hover:border-[#141311]"
@@ -584,7 +584,7 @@ function CatQuizContent() {
                 setStep(3);
               }}
               className={cn(
-                "border p-5 text-left transition-colors duration-150",
+                "rounded-xl border p-5 text-left transition-colors duration-150",
                 space === opt.id
                   ? "border-[#141311] bg-[#ECE7DD]"
                   : "border-[#141311]/15 bg-white hover:border-[#141311]"
@@ -597,7 +597,7 @@ function CatQuizContent() {
         </div>
       ) : primaryProduct && pairProduct && result ? (
         <div className="mt-6 grid gap-7 lg:grid-cols-12">
-          <div className="relative aspect-[4/3] overflow-hidden bg-[#ECE7DD] lg:col-span-5">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#ECE7DD] lg:col-span-5">
             <Image
               src={primaryProduct.image}
               alt={primaryProduct.imageAlt}
@@ -636,7 +636,7 @@ function CatQuizContent() {
                   closeModal();
                   addToCart(primaryProduct.id, { openDrawer: true });
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-2 bg-[#B84426] px-5 py-3.5 text-xs font-semibold text-white hover:bg-[#9A351A]"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B84426] px-5 py-3.5 text-xs font-semibold text-white hover:bg-[#9A351A]"
               >
                 Добавить {quoteName(primaryProduct.name)}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -648,7 +648,7 @@ function CatQuizContent() {
                   closeModal();
                   addToCart(pairProduct.id, { openDrawer: true });
                 }}
-                className="border border-[#141311] px-5 py-3.5 text-xs font-semibold text-[#141311] transition-colors hover:bg-[#141311] hover:text-white"
+                className="rounded-xl border border-[#141311] px-5 py-3.5 text-xs font-semibold text-[#141311] transition-colors hover:bg-[#141311] hover:text-white"
               >
                 Взять оба (-7%)
               </button>
@@ -770,7 +770,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
           type="button"
           onClick={closeModal}
           aria-label="Закрыть окно мастерской"
-          className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#141311]/15 bg-white text-[#141311] hover:border-[#141311]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -811,7 +811,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
 
       {isBookingTab ? (
         doneCode ? (
-          <div className="mt-6 border border-[#141311]/12 bg-white p-6">
+          <div className="mt-6 rounded-xl border border-[#141311]/12 bg-white p-6">
             <CheckCircle2 className="h-7 w-7 text-[#B84426]" />
             <h3 className="mt-3 font-display text-xl font-bold text-[#141311]">
               Обращение {doneCode} принято
@@ -825,7 +825,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
             <button
               type="button"
               onClick={closeModal}
-              className="mt-5 bg-[#141311] px-6 py-3 text-xs font-semibold text-white"
+              className="mt-5 rounded-xl bg-[#141311] px-6 py-3 text-xs font-semibold text-white"
             >
               Вернуться на сайт
             </button>
@@ -861,7 +861,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
                   placeholder="Например, Дмитрий"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  className="mt-1.5 w-full border border-[#141311]/20 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                  className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                 />
               </div>
               <div>
@@ -876,7 +876,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
                   placeholder="+7 (999) 123-45-67 или @username"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  className="mt-1.5 w-full border border-[#141311]/20 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                  className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                 />
               </div>
             </div>
@@ -896,12 +896,12 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
                 }
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className="mt-1.5 w-full border border-[#141311]/20 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
               />
             </div>
 
             {errorMsg ? (
-              <div role="alert" className="bg-[#FCECE7] px-4 py-2.5 text-sm font-medium text-[#9B2D12]">
+              <div role="alert" className="rounded-xl bg-[#FCECE7] px-4 py-2.5 text-sm font-medium text-[#9B2D12]">
                 {errorMsg}
               </div>
             ) : null}
@@ -909,7 +909,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 bg-[#B84426] px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A] disabled:opacity-65"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B84426] px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A] disabled:opacity-65"
             >
               {submitting ? (
                 <>
@@ -945,7 +945,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
             <div className="divide-y divide-[#141311]/12 border-t border-[#141311]/12">
               {TEAM_MEMBERS.map((member) => (
                 <article key={member.name} className="flex gap-4 py-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#141311] font-display text-xs font-extrabold text-[#F6F3EC]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#141311] font-display text-xs font-extrabold text-[#F6F3EC]">
                     {member.initials}
                   </div>
                   <div>

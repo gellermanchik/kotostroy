@@ -170,9 +170,12 @@ export function ContractSection() {
   };
 
   return (
-    <section id="order" className="scroll-mt-16 bg-[#F6F3EC] py-20 md:py-28">
+    <section
+      id="order"
+      className="scroll-mt-16 border-t border-[#141311]/10 bg-white py-20 md:py-28"
+    >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="grid border border-[#141311]/12 bg-white lg:grid-cols-12">
+        <div className="grid overflow-hidden rounded-2xl border border-[#141311]/12 bg-[#FAF8F4] lg:grid-cols-12">
           {/* Left: Sharp Obsidian Architectural Receipt */}
           <div className="flex flex-col justify-between bg-[#141311] p-7 text-[#F6F3EC] sm:p-10 lg:col-span-5">
             <div>
@@ -219,7 +222,7 @@ export function ContractSection() {
 
                     return (
                       <div key={item.key} className="flex items-center gap-4 py-4 first:pt-0">
-                        <div className="relative h-14 w-16 shrink-0 overflow-hidden bg-[#1E1C19]">
+                        <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-[#1E1C19]">
                           <Image
                             src={product.image}
                             alt={product.imageAlt}
@@ -264,7 +267,7 @@ export function ContractSection() {
               ) : (
                 <>
                   <div className="mt-6 flex items-center gap-4 border-b border-white/12 pb-5">
-                    <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-[#1E1C19]">
+                    <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#1E1C19]">
                       <Image
                         src={unit.image}
                         alt={unit.imageAlt}
@@ -286,7 +289,7 @@ export function ContractSection() {
                       <span className="text-white/60">Дерево</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3 w-4 border border-white/30"
+                          className="h-3.5 w-4 rounded-sm border border-white/30"
                           style={{ backgroundColor: wood.swatchHex }}
                         />
                         {wood.name}
@@ -296,7 +299,7 @@ export function ContractSection() {
                       <span className="text-white/60">Войлок</span>
                       <span className="inline-flex items-center gap-2 font-medium text-white">
                         <span
-                          className="h-3 w-4 border border-white/30"
+                          className="h-3.5 w-4 rounded-sm border border-white/30"
                           style={{ backgroundColor: felt.swatchHex }}
                         />
                         {felt.name}
@@ -382,7 +385,7 @@ export function ContractSection() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="mt-7 inline-flex items-center gap-2 bg-[#141311] px-6 py-3.5 text-xs font-semibold text-white hover:bg-[#2A2825]"
+                  className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#141311] px-6 py-3.5 text-xs font-semibold text-white hover:bg-[#2A2825]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Оформить ещё одну бронь
@@ -462,7 +465,7 @@ export function ContractSection() {
                       placeholder="Например, Алина"
                       value={ownerName}
                       onChange={(e) => setOwnerName(e.target.value)}
-                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                      className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
 
@@ -480,7 +483,7 @@ export function ContractSection() {
                       placeholder="Например, Аркадий"
                       value={catNameDraft}
                       onChange={(e) => setCatNameDraft(e.target.value)}
-                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                      className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
                 </div>
@@ -504,7 +507,7 @@ export function ContractSection() {
                       placeholder="+7 (999) 123-45-67 или @username"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
-                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                      className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
 
@@ -523,7 +526,7 @@ export function ContractSection() {
                       placeholder="Например, Казань, этаж 7"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="mt-1.5 w-full border border-[#141311]/20 bg-[#F6F3EC] px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                      className="mt-1.5 w-full rounded-xl border border-[#141311]/18 bg-white px-4 py-3 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
                     />
                   </div>
                 </div>
@@ -531,7 +534,7 @@ export function ContractSection() {
                 {errorMsg ? (
                   <div
                     role="alert"
-                    className="bg-[#FCECE7] px-4 py-3 text-sm font-medium text-[#9B2D12]"
+                    className="rounded-xl bg-[#FCECE7] px-4 py-3 text-sm font-medium text-[#9B2D12]"
                   >
                     {errorMsg}
                   </div>
@@ -540,7 +543,7 @@ export function ContractSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2.5 bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A] disabled:opacity-65"
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A] disabled:opacity-65"
                 >
                   {submitting ? (
                     <>

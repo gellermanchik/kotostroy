@@ -41,6 +41,7 @@ interface KotostroyState {
   setUnitId: (unitId: UnitId) => void;
   setWoodFinish: (woodFinish: WoodFinishId) => void;
   setFeltColor: (feltColor: FeltColorId) => void;
+  setFinishPair: (woodFinish: WoodFinishId, feltColor: FeltColorId) => void;
   toggleAddon: (addonId: AddonId) => void;
   setCatNameDraft: (name: string) => void;
 
@@ -95,6 +96,7 @@ export const useKotostroyStore = create<KotostroyState>((set) => ({
   setUnitId: (unitId) => set({ unitId }),
   setWoodFinish: (woodFinish) => set({ woodFinish }),
   setFeltColor: (feltColor) => set({ feltColor }),
+  setFinishPair: (woodFinish, feltColor) => set({ woodFinish, feltColor }),
   toggleAddon: (addonId) =>
     set((state) => ({
       addons: state.addons.includes(addonId)

@@ -83,7 +83,7 @@ export function CraftAndProofSection() {
         {/* Part 1: Materials Macro Anatomy (Clean Dark Architectural Split, ZERO Nested Cards) */}
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1E1C19]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#1E1C19]">
               <Image
                 src="/images/materials-macro.jpg"
                 alt="Крупный план гнутой берёзовой фанеры 15 мм, шестигранника, сизаля 8 мм и мериносового войлока 6 мм"
@@ -103,7 +103,7 @@ export function CraftAndProofSection() {
                     onClick={() => setActivePinId(pin.id)}
                     style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
                     className={cn(
-                      "absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center border text-xs font-bold transition-all duration-150",
+                      "absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-all duration-150",
                       active
                         ? "scale-110 border-[#B84426] bg-[#B84426] text-white shadow-lg"
                         : "border-white/75 bg-[#141311]/85 text-white hover:border-white"

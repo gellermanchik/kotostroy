@@ -98,7 +98,7 @@ export function HeroSection() {
             <button
               type="button"
               onClick={() => scrollToSection("#collection")}
-              className="inline-flex items-center gap-3 bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A]"
+              className="inline-flex items-center gap-3 rounded-xl bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A]"
             >
               Выбрать модель · от 14 900 ₽
               <ArrowRight className="h-4 w-4" />

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import {
   ALL_PRODUCTS,
@@ -9,13 +10,9 @@ import {
   CATALOG_ADDONS,
   CATALOG_UNITS,
   computeConfigPrice,
-  FELT_COLORS,
-  getFeltById,
   getUnitById,
-  getWoodById,
   quoteName,
   STUDIO_FINISH_PRESETS,
-  WOOD_FINISHES,
   type ProductCategoryId,
 } from "@/data/catalog";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
@@ -53,8 +50,15 @@ const COLLECTION_TABS: { id: CollectionTab; label: string; count: string; note: 
   },
 ];
 
+const FINISH_PAIR_NOTES: Record<string, string> = {
+  "birch-oat": "Тёплый светлый шпон и молочный войлок под светлый паркет",
+  "walnut-graphite": "Глубокий тёмный орех и антрацит, не видны следы лап",
+  "oak-terracotta": "Выбеленный дуб и тёплый терракотовый акцент",
+};
+
 export function CollectionStudioSection() {
   const [activeTab, setActiveTab] = useState<CollectionTab>("towers");
+  const [aptLabel, setAptLabel] = useState("КВ. 14 · ЭТАЖ 7");
 
   const unitId = useKotostroyStore((s) => s.unitId);
   const woodFinish = useKotostroyStore((s) => s.woodFinish);
@@ -63,19 +67,19 @@ export function CollectionStudioSection() {
   const catNameDraft = useKotostroyStore((s) => s.catNameDraft);
 
   const setUnitId = useKotostroyStore((s) => s.setUnitId);
-  const setWoodFinish = useKotostroyStore((s) => s.setWoodFinish);
-  const setFeltColor = useKotostroyStore((s) => s.setFeltColor);
+  const setFinishPair = useKotostroyStore((s) => s.setFinishPair);
   const toggleAddon = useKotostroyStore((s) => s.toggleAddon);
   const setCatNameDraft = useKotostroyStore((s) => s.setCatNameDraft);
   const addToCart = useKotostroyStore((s) => s.addToCart);
   const openModal = useKotostroyStore((s) => s.openModal);
 
   const unit = getUnitById(unitId);
-  const wood = getWoodById(woodFinish);
-  const felt = getFeltById(feltColor);
   const total = computeConfigPrice(unitId, addons);
   const dolyami = Math.round(total / 4);
+
   const hasBrassPlate = addons.includes("brass-plate");
+  const hasSisalRefill = addons.includes("sisal-refill");
+  const hasAptEngraving = addons.includes("apt-engraving");
 
   const activeStudioPreset =
     STUDIO_FINISH_PRESETS.find((p) => p.woodFinish === woodFinish && p.feltColor === feltColor) ??
@@ -91,7 +95,7 @@ export function CollectionStudioSection() {
       className="scroll-mt-16 border-y border-[#141311]/10 bg-white py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        {/* Editorial Section Header (ZERO Pill Badges!) */}
+        {/* Clean Section Header */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <h2 className="font-display text-[clamp(2rem,4vw,3.35rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#141311]">
@@ -110,7 +114,7 @@ export function CollectionStudioSection() {
           </p>
         </div>
 
-        {/* Clean Architectural Underlined Category Tabs (Single-Row Scrollable Rail) */}
+        {/* Clean Single-Row Underlined Category Tabs */}
         <div
           role="group"
           aria-label="Категории коллекции"
@@ -140,10 +144,10 @@ export function CollectionStudioSection() {
           })}
         </div>
 
-        {/* TAB 1: VITRA-STYLE 3-TOWER EDITORIAL LOOKBOOK + LIVE ATELIER BENCH */}
+        {/* TAB 1: 3-TOWER LOOKBOOK + 100% LIVE VISUAL ATELIER STAGE */}
         {activeTab === "towers" ? (
           <div className="mt-10">
-            {/* Clean 3-Model Editorial Lookbook (ZERO Floating Pills on Images) */}
+            {/* 3-Model Lookbook with Soft Curved Photography */}
             <div
               role="group"
               aria-label="Выбор модели башни"
@@ -161,17 +165,18 @@ export function CollectionStudioSection() {
                     >
                       <div
                         className={cn(
-                          "h-[2px] w-full transition-colors duration-150",
-                          active ? "bg-[#B84426]" : "bg-[#141311]/12 group-hover:bg-[#141311]/40"
+                          "relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#ECE7DD] transition-all duration-200",
+                          active
+                            ? "ring-2 ring-[#B84426] ring-offset-4 ring-offset-white"
+                            : "ring-1 ring-[#141311]/10 group-hover:ring-[#141311]/35"
                         )}
-                      />
-                      <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden bg-[#ECE7DD]">
+                      >
                         <Image
                           src={item.image}
                           alt={item.imageAlt}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
 
@@ -193,7 +198,7 @@ export function CollectionStudioSection() {
                       </p>
                     </button>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[#141311]/10 pt-3 text-xs">
+                    <div className="mt-3.5 flex items-center justify-between border-t border-[#141311]/10 pt-3 text-xs">
                       {active ? (
                         <span className="font-semibold text-[#B84426]">Выбрано для примерки ↓</span>
                       ) : (
@@ -218,11 +223,11 @@ export function CollectionStudioSection() {
               })}
             </div>
 
-            {/* Clean Architectural Atelier Strip (Pixel-Aligned Real Finish Preview + Sharp Controls, ZERO Nested Cards) */}
-            <div className="mt-16 grid items-start gap-10 border-t border-[#141311]/15 pt-14 lg:grid-cols-12 lg:gap-12">
-              {/* Left: Live Crossfade Studio Photograph */}
+            {/* Live Visual Atelier Stage: Every Finish & Every Add-On Updates Visually */}
+            <div className="mt-16 grid items-start gap-10 border-t border-[#141311]/12 pt-14 lg:grid-cols-12 lg:gap-12">
+              {/* Left: Live Crossfade Finish Studio + Live Add-On Modules */}
               <div className="lg:col-span-6">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#ECE7DD]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#ECE7DD]">
                   {STUDIO_FINISH_PRESETS.map((preset) => {
                     const active = preset.id === activeStudioPreset.id;
                     return (
@@ -244,37 +249,89 @@ export function CollectionStudioSection() {
                       </div>
                     );
                   })}
+
+                  {/* Visual Live Brass Plaque Overlay on Studio Frame when Toggled */}
+                  <AnimatePresence>
+                    {hasBrassPlate ? (
+                      <motion.div
+                        key="stage-brass-plate"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute bottom-4 left-4 flex max-w-[260px] items-center justify-between gap-3 rounded-lg border border-[#7C602A]/40 bg-gradient-to-r from-[#CBB078] via-[#E5CF9E] to-[#BFA164] px-4 py-2 text-[#2D2312] shadow-lg"
+                      >
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-sm bg-[#5C451C]/70" />
+                        <span className="min-w-0 truncate font-display text-[11px] font-bold uppercase tracking-[0.16em]">
+                          КВ. 1 · {(catNameDraft.trim() || "АРКАДИЙ").toUpperCase()}
+                        </span>
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-sm bg-[#5C451C]/70" />
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C5852]">
-                  {feltColor === activeStudioPreset.feltColor ? (
+                {/* Live Visual Add-On Companion Tray Below Photo */}
+                <div className="mt-4 space-y-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#5C5852]">
                     <span>
-                      Образец отделки:{" "}
-                      <strong className="font-semibold text-[#141311]">{wood.name}</strong> ·{" "}
-                      <strong className="font-semibold text-[#141311]">{felt.name}</strong>
+                      На фото:{" "}
+                      <strong className="font-semibold text-[#141311]">
+                        {activeStudioPreset.label}
+                      </strong>
                     </span>
-                  ) : (
-                    <span className="inline-flex flex-wrap items-center gap-1.5">
-                      <span>
-                        На фото шпон{" "}
-                        <strong className="font-semibold text-[#141311]">{wood.name}</strong> · ваш
-                        войлок:
-                      </span>
-                      <span
-                        className="inline-block h-3 w-4 border border-[#141311]/25"
-                        style={{ backgroundColor: felt.swatchHex }}
-                        aria-hidden="true"
-                      />
-                      <strong className="font-semibold text-[#141311]">{felt.name}</strong>
-                    </span>
-                  )}
-                  <span>Сборка 7 мин · шестигранник в коробке</span>
-                </div>
+                    <span>Сборка 7 мин · шестигранник в коробке</span>
+                  </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-[#5C5852]">{unit.description}</p>
+                  <AnimatePresence initial={false}>
+                    {hasSisalRefill || hasAptEngraving ? (
+                      <motion.div
+                        key="stage-addon-tray"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 6 }}
+                        transition={{ duration: 0.2 }}
+                        className="grid gap-3 pt-1 sm:grid-cols-2"
+                      >
+                        {hasSisalRefill ? (
+                          <div className="flex items-center gap-3 rounded-xl border border-[#141311]/12 bg-[#F6F3EC] p-3">
+                            <div className="relative h-12 w-14 shrink-0 overflow-hidden rounded-lg bg-[#ECE7DD]">
+                              <Image
+                                src="/images/refill-kit.jpg"
+                                alt="Запасной блок сизаля 8 мм"
+                                fill
+                                sizes="56px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#141311]">Запасной сизаль 8 мм</p>
+                              <p className="mt-0.5 text-[11px] text-[#5C5852]">
+                                Включён в комплект (+1,5 года службы)
+                              </p>
+                            </div>
+                          </div>
+                        ) : null}
+
+                        {hasAptEngraving ? (
+                          <div className="flex flex-col justify-center rounded-xl border border-[#141311]/12 bg-[#EFE6D6] px-4 py-3">
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7A6648]">
+                              Лазерная гравировка на кромке
+                            </span>
+                            <span className="mt-1 truncate font-display text-sm font-bold tracking-[0.12em] text-[#3B2F1E]">
+                              {(aptLabel.trim() || "КВ. 14 · ЭТАЖ 7").toUpperCase()}
+                            </span>
+                          </div>
+                        ) : null}
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+
+                  <p className="pt-1 text-sm leading-relaxed text-[#5C5852]">{unit.description}</p>
+                </div>
               </div>
 
-              {/* Right: Calm Tactile Material & Addon Bench */}
+              {/* Right: Clean Curated Finish Pairings & Interactive Add-Ons */}
               <div className="lg:col-span-6">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="font-display text-2xl font-extrabold text-[#141311]">
@@ -285,153 +342,150 @@ export function CollectionStudioSection() {
                   </span>
                 </div>
 
-                {/* Rectangular Architectural Wood & Felt Material Chips */}
-                <div className="mt-7 grid gap-6 border-t border-[#141311]/12 pt-6 sm:grid-cols-2">
-                  <div>
-                    <span className="block text-xs font-semibold text-[#141311]">
-                      Шпон дерева:{" "}
-                      <span className="font-normal text-[#5C5852]">{wood.name}</span>
-                    </span>
-                    <div className="mt-3 flex items-center gap-3">
-                      {WOOD_FINISHES.map((w) => {
-                        const selected = w.id === woodFinish;
-                        return (
-                          <button
-                            key={w.id}
-                            type="button"
-                            aria-pressed={selected}
-                            aria-label={w.name}
-                            onClick={() => setWoodFinish(w.id)}
-                            className={cn(
-                              "flex h-8 w-12 items-center justify-center border transition-all duration-150",
-                              selected
-                                ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2"
-                                : "border-[#141311]/20 hover:border-[#141311]"
-                            )}
-                            style={{ backgroundColor: w.swatchHex }}
-                          >
-                            {selected ? (
-                              <Check
-                                className={cn(
-                                  "h-3.5 w-3.5",
-                                  w.id === "walnut" ? "text-white" : "text-[#141311]"
-                                )}
-                              />
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="mt-2.5 text-xs text-[#5C5852]">{wood.note}</p>
-                  </div>
-
-                  <div>
-                    <span className="block text-xs font-semibold text-[#141311]">
-                      Войлок 6 мм:{" "}
-                      <span className="font-normal text-[#5C5852]">{felt.name}</span>
-                    </span>
-                    <div className="mt-3 flex items-center gap-3">
-                      {FELT_COLORS.map((f) => {
-                        const selected = f.id === feltColor;
-                        return (
-                          <button
-                            key={f.id}
-                            type="button"
-                            aria-pressed={selected}
-                            aria-label={f.name}
-                            onClick={() => setFeltColor(f.id)}
-                            className={cn(
-                              "flex h-8 w-12 items-center justify-center border transition-all duration-150",
-                              selected
-                                ? "border-[#141311] ring-1 ring-[#141311] ring-offset-2"
-                                : "border-[#141311]/20 hover:border-[#141311]"
-                            )}
-                            style={{ backgroundColor: f.swatchHex }}
-                          >
-                            {selected ? (
-                              <Check
-                                className={cn(
-                                  "h-3.5 w-3.5",
-                                  f.id === "oat" ? "text-[#141311]" : "text-white"
-                                )}
-                              />
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="mt-2.5 text-xs text-[#5C5852]">{felt.note}</p>
-                  </div>
-                </div>
-
-                {/* Hairline Architectural Add-On Checklist */}
-                <div className="mt-7 border-t border-[#141311]/12 pt-5">
-                  <span className="block text-xs font-semibold text-[#141311]">Дополнения</span>
-                  <div className="mt-2 divide-y divide-[#141311]/10">
-                    {CATALOG_ADDONS.map((addon) => {
-                      const checked = addons.includes(addon.id);
+                {/* 3 Curated Studio-Photographed Editions (Every Click Swaps the Real Photo!) */}
+                <div className="mt-6">
+                  <span className="block text-xs font-semibold text-[#141311]">
+                    Отделка дерева и мериносового войлока
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Выбор сочетания дерева и войлока"
+                    className="mt-3 space-y-2.5"
+                  >
+                    {STUDIO_FINISH_PRESETS.map((preset) => {
+                      const selected = preset.id === activeStudioPreset.id;
                       return (
                         <button
-                          key={addon.id}
+                          key={preset.id}
                           type="button"
-                          aria-pressed={checked}
-                          onClick={() => toggleAddon(addon.id)}
-                          className="group flex w-full items-center justify-between gap-4 py-3 text-left"
+                          aria-pressed={selected}
+                          onClick={() => setFinishPair(preset.woodFinish, preset.feltColor)}
+                          className={cn(
+                            "flex w-full items-center gap-4 rounded-xl border p-3.5 text-left transition-all duration-150",
+                            selected
+                              ? "border-[#141311] bg-[#F6F3EC]"
+                              : "border-[#141311]/12 bg-white hover:border-[#141311]/40"
+                          )}
                         >
-                          <span className="flex items-center gap-3">
+                          <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                             <span
-                              className={cn(
-                                "flex h-4 w-4 shrink-0 items-center justify-center border transition-colors",
-                                checked
-                                  ? "border-[#141311] bg-[#141311] text-white"
-                                  : "border-[#141311]/30 bg-white group-hover:border-[#141311]"
-                              )}
-                            >
-                              {checked ? <Check className="h-3 w-3 stroke-[3]" /> : null}
+                              className="h-8 w-8 rounded-lg border border-[#141311]/15"
+                              style={{ backgroundColor: preset.woodHex }}
+                            />
+                            <span
+                              className="h-8 w-8 rounded-lg border border-[#141311]/15"
+                              style={{ backgroundColor: preset.feltHex }}
+                            />
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-bold text-[#141311]">
+                              {preset.label}
                             </span>
-                            <span className="text-sm font-medium text-[#141311] transition-colors group-hover:text-[#B84426]">
-                              {addon.name}
+                            <span className="mt-0.5 block text-xs text-[#5C5852]">
+                              {FINISH_PAIR_NOTES[preset.id]}
                             </span>
                           </span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-[#5C5852]">
-                            +{formatRub(addon.price)}
+
+                          <span
+                            className={cn(
+                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
+                              selected
+                                ? "border-[#B84426] bg-[#B84426] text-white"
+                                : "border-[#141311]/20"
+                            )}
+                          >
+                            {selected ? <Check className="h-3 w-3 stroke-[3]" /> : null}
                           </span>
                         </button>
                       );
                     })}
                   </div>
-
-                  {/* Live Engraved Brass Nameplate Preview */}
-                  {hasBrassPlate ? (
-                    <div className="mt-3 border border-[#141311]/12 bg-[#F6F3EC] p-4">
-                      <label
-                        htmlFor="brass-cat-input"
-                        className="block text-xs font-medium text-[#5C5852]"
-                      >
-                        Гравировка на латунной табличке (1,5 мм):
-                      </label>
-                      <input
-                        id="brass-cat-input"
-                        type="text"
-                        maxLength={24}
-                        placeholder="Например, Аркадий"
-                        value={catNameDraft}
-                        onChange={(e) => setCatNameDraft(e.target.value)}
-                        className="mt-2 w-full border border-[#141311]/20 bg-white px-3.5 py-2.5 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
-                      />
-                      <div className="mt-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#CBB078] via-[#DFC896] to-[#BFA164] px-5 py-2.5 text-[#2D2312]">
-                        <span className="h-1.5 w-1.5 shrink-0 bg-[#6B5427]/65" />
-                        <span className="min-w-0 truncate font-display text-xs font-bold uppercase tracking-[0.18em]">
-                          КВ. 1 · {(catNameDraft.trim() || "АРКАДИЙ").toUpperCase()}
-                        </span>
-                        <span className="h-1.5 w-1.5 shrink-0 bg-[#6B5427]/65" />
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
 
-                {/* Live Price & Single Confident Action */}
-                <div className="mt-7 border-t border-[#141311] pt-6">
+                {/* Add-On Checklist with Live Stage Sync */}
+                <div className="mt-7 border-t border-[#141311]/12 pt-5">
+                  <span className="block text-xs font-semibold text-[#141311]">
+                    Дополнения (сразу появятся на предпросмотре)
+                  </span>
+                  <div className="mt-2 divide-y divide-[#141311]/10">
+                    {CATALOG_ADDONS.map((addon) => {
+                      const checked = addons.includes(addon.id);
+                      return (
+                        <div key={addon.id} className="py-3">
+                          <button
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() => toggleAddon(addon.id)}
+                            className="group flex w-full items-center justify-between gap-4 text-left"
+                          >
+                            <span className="flex items-center gap-3">
+                              <span
+                                className={cn(
+                                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
+                                  checked
+                                    ? "border-[#141311] bg-[#141311] text-white"
+                                    : "border-[#141311]/30 bg-white group-hover:border-[#141311]"
+                                )}
+                              >
+                                {checked ? <Check className="h-3 w-3 stroke-[3]" /> : null}
+                              </span>
+                              <span className="text-sm font-medium text-[#141311] transition-colors group-hover:text-[#B84426]">
+                                {addon.name}
+                              </span>
+                            </span>
+                            <span className="shrink-0 text-xs font-semibold tabular-nums text-[#5C5852]">
+                              +{formatRub(addon.price)}
+                            </span>
+                          </button>
+
+                          {addon.id === "brass-plate" && checked ? (
+                            <div className="mt-3 pl-8">
+                              <label
+                                htmlFor="brass-cat-input"
+                                className="block text-xs font-medium text-[#5C5852]"
+                              >
+                                Кличка для таблички (отображается на фото слева):
+                              </label>
+                              <input
+                                id="brass-cat-input"
+                                type="text"
+                                maxLength={24}
+                                placeholder="Например, Аркадий"
+                                value={catNameDraft}
+                                onChange={(e) => setCatNameDraft(e.target.value)}
+                                className="mt-1.5 w-full rounded-xl border border-[#141311]/20 bg-[#F6F3EC] px-3.5 py-2.5 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                              />
+                            </div>
+                          ) : null}
+
+                          {addon.id === "apt-engraving" && checked ? (
+                            <div className="mt-3 pl-8">
+                              <label
+                                htmlFor="apt-engraving-input"
+                                className="block text-xs font-medium text-[#5C5852]"
+                              >
+                                Текст гравировки на боковой кромке:
+                              </label>
+                              <input
+                                id="apt-engraving-input"
+                                type="text"
+                                maxLength={24}
+                                placeholder="Например, КВ. 14 · ЭТАЖ 7"
+                                value={aptLabel}
+                                onChange={(e) => setAptLabel(e.target.value)}
+                                className="mt-1.5 w-full rounded-xl border border-[#141311]/20 bg-[#F6F3EC] px-3.5 py-2.5 text-sm text-[#141311] placeholder:text-[#5C5852] focus:border-[#B84426] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#B84426]"
+                              />
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Live Price & Primary Action */}
+                <div className="mt-6 border-t border-[#141311]/15 pt-6">
                   <div className="flex items-baseline justify-between gap-4">
                     <div>
                       <span className="block text-xs font-medium text-[#5C5852]">
@@ -453,13 +507,13 @@ export function CollectionStudioSection() {
                       type="button"
                       onClick={() =>
                         addToCart(unitId, {
-                          woodFinish,
-                          feltColor,
+                          woodFinish: activeStudioPreset.woodFinish,
+                          feltColor: activeStudioPreset.feltColor,
                           addons,
                           openDrawer: true,
                         })
                       }
-                      className="inline-flex flex-1 items-center justify-center gap-2.5 bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A]"
+                      className="inline-flex flex-1 items-center justify-center gap-2.5 rounded-xl bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A]"
                     >
                       <ShoppingBag className="h-4 w-4" />
                       Добавить в комплект
@@ -479,7 +533,7 @@ export function CollectionStudioSection() {
             </div>
           </div>
         ) : (
-          /* TABS 2, 3, 4: CLEAN BORDERLESS VITRA EDITORIAL GALLERY GRID */
+          /* TABS 2, 3, 4: CLEAN CURVED GALLERY GRID */
           <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
             {categoryItems.map((product) => {
               const itemDolyami = Math.round(product.price / 4);
@@ -492,7 +546,7 @@ export function CollectionStudioSection() {
                     <button
                       type="button"
                       onClick={() => openModal({ type: "product", productId: product.id })}
-                      className="relative block aspect-[4/3] w-full overflow-hidden bg-[#ECE7DD] text-left"
+                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#ECE7DD] text-left"
                     >
                       <Image
                         src={product.image}
@@ -539,7 +593,7 @@ export function CollectionStudioSection() {
                       <button
                         type="button"
                         onClick={() => addToCart(product.id, { openDrawer: true })}
-                        className="bg-[#141311] px-5 py-3 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#B84426]"
+                        className="rounded-xl bg-[#141311] px-5 py-3 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#B84426]"
                       >
                         Добавить в комплект
                       </button>

@@ -166,7 +166,7 @@ export function PhilosophySection() {
             draggingRef.current = false;
             setSliderPct(livePctRef.current);
           }}
-          className="relative mt-6 aspect-[16/9] w-full cursor-ew-resize select-none overflow-hidden bg-[#ECE7DD] touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]"
+          className="relative mt-6 aspect-[16/9] w-full cursor-ew-resize select-none overflow-hidden rounded-2xl bg-[#ECE7DD] touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84426]"
         >
           <Image
             src="/images/after-kotostroy.jpg"
@@ -193,7 +193,7 @@ export function PhilosophySection() {
             className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-sm"
             style={{ left: "var(--slider-pct)" }}
           >
-            <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-[#141311]/15 bg-[#F6F3EC] text-[#141311] shadow-md">
+            <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border border-[#141311]/15 bg-[#F6F3EC] text-[#141311] shadow-md">
               <MoveHorizontal className="h-4 w-4" />
             </div>
           </div>

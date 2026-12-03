@@ -138,7 +138,7 @@ export function CartDrawer() {
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Закрыть корзину"
-                className="flex h-9 w-9 items-center justify-center border border-[#141311]/15 bg-white text-[#141311] transition-colors hover:border-[#141311]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#141311]/15 bg-white text-[#141311] transition-colors hover:border-[#141311]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -176,7 +176,7 @@ export function CartDrawer() {
                   <button
                     type="button"
                     onClick={() => handleJump("#collection")}
-                    className="mt-6 bg-[#141311] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#2A2825]"
+                    className="mt-6 rounded-xl bg-[#141311] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#2A2825]"
                   >
                     Открыть коллекцию
                   </button>
@@ -197,7 +197,7 @@ export function CartDrawer() {
 
                     return (
                       <li key={item.key} className="flex gap-4 py-5 first:pt-0">
-                        <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-[#ECE7DD]">
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#ECE7DD]">
                           <Image
                             src={product.image}
                             alt={product.imageAlt}
@@ -235,7 +235,7 @@ export function CartDrawer() {
                           </div>
 
                           <div className="mt-3 flex items-center justify-between gap-2">
-                            <div className="inline-flex items-center border border-[#141311]/15 bg-white">
+                            <div className="inline-flex items-center overflow-hidden rounded-lg border border-[#141311]/15 bg-white">
                               <button
                                 type="button"
                                 onClick={() => updateCartQuantity(item.key, -1)}
@@ -302,7 +302,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={() => handleJump("#order")}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 bg-[#B84426] px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B84426] px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-[#9A351A]"
                 >
                   Перейти к брони комплекта
                   <ArrowRight className="h-4 w-4" />

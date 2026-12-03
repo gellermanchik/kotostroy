@@ -123,10 +123,10 @@ export function Header() {
             }}
             aria-label={`Открыть комплект, позиций: ${totalCartCount}`}
             className={cn(
-              "inline-flex h-9 items-center gap-2 border px-3.5 text-xs font-semibold transition-colors duration-150",
+              "inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors duration-150",
               solidHeader
-                ? "border-[#141311]/20 text-[#141311] hover:border-[#141311]"
-                : "border-white/35 text-[#F6F3EC] hover:border-white"
+                ? "border-[#141311]/18 bg-white/80 text-[#141311] hover:border-[#141311]"
+                : "border-white/30 bg-white/5 text-[#F6F3EC] hover:border-white"
             )}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -155,10 +155,10 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             className={cn(
-              "inline-flex h-9 w-9 items-center justify-center border lg:hidden",
+              "inline-flex h-9 w-9 items-center justify-center rounded-lg border lg:hidden",
               solidHeader
-                ? "border-[#141311]/20 text-[#141311]"
-                : "border-white/35 text-[#F6F3EC]"
+                ? "border-[#141311]/18 bg-white/80 text-[#141311]"
+                : "border-white/30 text-[#F6F3EC]"
             )}
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -196,7 +196,7 @@ export function Header() {
                 setMobileOpen(false);
                 openModal({ type: "quiz" });
               }}
-              className="w-full bg-[#B84426] px-5 py-3.5 text-xs font-semibold text-white"
+              className="w-full rounded-xl bg-[#B84426] px-5 py-3.5 text-xs font-semibold text-white"
             >
               Подобрать башню за 30 секунд
             </button>
@@ -206,7 +206,7 @@ export function Header() {
                 setMobileOpen(false);
                 openModal({ type: "info", tab: "showroom" });
               }}
-              className="w-full border border-[#141311]/20 bg-white px-5 py-3 text-xs font-semibold text-[#141311]"
+              className="w-full rounded-xl border border-[#141311]/18 bg-white px-5 py-3 text-xs font-semibold text-[#141311]"
             >
               Шоурум на Хлебозаводе
             </button>
