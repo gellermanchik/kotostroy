@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { NumberDisplay } from "@/components/ui/NumberDisplay";
+import { Reveal } from "@/components/ui/Reveal";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
+import { withBasePath } from "@/lib/asset-path";
 import { cn } from "@/lib/cn";
 
 const MACRO_HOTSPOTS = [
   {
     id: "plywood",
     num: "01",
-    x: 22,
-    y: 34,
+    x: 24,
+    y: 40,
     metric: "15 мм",
     title: "Гнутая берёзовая фанера сорта 1/1",
     summary:
@@ -20,8 +23,8 @@ const MACRO_HOTSPOTS = [
   {
     id: "hardware",
     num: "02",
-    x: 33,
-    y: 55,
+    x: 32,
+    y: 53,
     metric: "7 мин",
     title: "Скрытые стальные стяжки М6",
     summary:
@@ -80,12 +83,12 @@ export function CraftAndProofSection() {
   return (
     <section id="craft" className="scroll-mt-16 bg-[#141311] py-20 text-[#F6F3EC] md:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        {/* Part 1: Materials Macro Anatomy (Clean Dark Architectural Split, ZERO Nested Cards) */}
+        {/* Part 1: Materials Macro Anatomy */}
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+          <Reveal className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#1E1C19]">
               <Image
-                src="/images/materials-macro.jpg"
+                src={withBasePath("/images/materials-macro.jpg")}
                 alt="Крупный план гнутой берёзовой фанеры 15 мм, шестигранника, сизаля 8 мм и мериносового войлока 6 мм"
                 fill
                 sizes="(max-width: 1024px) 100vw, 56vw"
@@ -95,31 +98,41 @@ export function CraftAndProofSection() {
               {MACRO_HOTSPOTS.map((pin) => {
                 const active = pin.id === activePinId;
                 return (
-                  <button
+                  <div
                     key={pin.id}
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={`${pin.title} (${pin.metric})`}
-                    onClick={() => setActivePinId(pin.id)}
                     style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                    className={cn(
-                      "absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-all duration-150",
-                      active
-                        ? "scale-110 border-[#B84426] bg-[#B84426] text-white shadow-lg"
-                        : "border-white/75 bg-[#141311]/85 text-white hover:border-white"
-                    )}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
                   >
-                    {pin.num}
-                  </button>
+                    {active ? (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-2 animate-ping rounded-xl bg-[#B84426]/40"
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`${pin.title} (${pin.metric})`}
+                      onClick={() => setActivePinId(pin.id)}
+                      className={cn(
+                        "relative flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-bold transition-all duration-150",
+                        active
+                          ? "scale-110 border-[#B84426] bg-[#B84426] text-white shadow-lg"
+                          : "border-white/75 bg-[#141311]/85 text-white hover:scale-105 hover:border-white"
+                      )}
+                    >
+                      {pin.num}
+                    </button>
+                  </div>
                 );
               })}
             </div>
             <p className="mt-3 text-xs text-white/55">
               Нажмите на номер на фото или на строку справа, чтобы рассмотреть узел конструкции.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-5">
+          <Reveal delay={0.08} className="lg:col-span-5">
             <h2 className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#F6F3EC]">
               Из чего собран каркас на пять лет
             </h2>
@@ -138,7 +151,7 @@ export function CraftAndProofSection() {
                       <span className="flex items-baseline gap-3">
                         <span
                           className={cn(
-                            "font-display text-xs font-bold",
+                            "font-display text-xs font-bold transition-colors",
                             active ? "text-[#F29A80]" : "text-white/55"
                           )}
                         >
@@ -146,7 +159,7 @@ export function CraftAndProofSection() {
                         </span>
                         <span
                           className={cn(
-                            "font-display text-base font-bold",
+                            "font-display text-base font-bold transition-colors",
                             active ? "text-white" : "text-white/80 hover:text-white"
                           )}
                         >
@@ -157,11 +170,18 @@ export function CraftAndProofSection() {
                         {pin.metric}
                       </span>
                     </button>
-                    {active ? (
-                      <p className="mt-2.5 pl-7 text-sm leading-relaxed text-white/75">
-                        {pin.summary}
-                      </p>
-                    ) : null}
+                    <div
+                      className={cn(
+                        "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                        active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      )}
+                    >
+                      <div className="min-h-0 overflow-hidden">
+                        <p className="pt-2.5 pl-7 text-sm leading-relaxed text-white/75">
+                          {pin.summary}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -174,84 +194,91 @@ export function CraftAndProofSection() {
             >
               Сертификаты ГОСТ E0.5, масло EN 71-3 и протокол стенда →
             </button>
-          </div>
+          </Reveal>
         </div>
 
-        {/* Part 2: Dieter Rams / Braun Precision Jump Impulse Telemetry (ZERO Stacked Button Clutter) */}
-        <div className="mt-16 grid items-end gap-10 border-t border-white/14 pt-14 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <h3 className="font-display text-2xl font-extrabold leading-snug text-[#F6F3EC] sm:text-3xl">
-              Проверьте устойчивость весом вашего кота
-            </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-white/65">
-              Выберите комплекцию жильца: расчёт бокового импульса на скрытые стяжки М6 и двойную
-              плиту основания.
-            </p>
+        {/* Part 2: Precision Jump Impulse Telemetry */}
+        <Reveal delay={0.1}>
+          <div className="mt-16 grid items-end gap-10 border-t border-white/14 pt-14 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <h3 className="font-display text-2xl font-extrabold leading-snug text-[#F6F3EC] sm:text-3xl">
+                Проверьте устойчивость весом вашего кота
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-white/65">
+                Выберите комплекцию жильца: расчёт бокового импульса на скрытые стяжки М6 и двойную
+                плиту основания.
+              </p>
 
-            <div
-              role="group"
-              aria-label="Выбор веса кота для стендового теста"
-              className="mt-6 flex gap-x-5 overflow-x-auto whitespace-nowrap border-b border-white/14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {JUMP_TESTS.map((item) => {
-                const active = item.id === catTestId;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCatTestId(item.id)}
-                    className={cn(
-                      "shrink-0 border-b-2 pb-3 text-xs font-semibold transition-colors duration-150 sm:text-sm",
-                      active
-                        ? "border-[#F29A80] text-white"
-                        : "border-transparent text-white/65 hover:text-white"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+              <div
+                role="group"
+                aria-label="Выбор веса кота для стендового теста"
+                className="mt-6 flex gap-x-5 overflow-x-auto whitespace-nowrap border-b border-white/14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {JUMP_TESTS.map((item) => {
+                  const active = item.id === catTestId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setCatTestId(item.id)}
+                      className={cn(
+                        "relative shrink-0 pb-3 text-xs font-semibold transition-colors duration-150 sm:text-sm",
+                        active ? "text-white" : "text-white/65 hover:text-white"
+                      )}
+                    >
+                      {item.label}
+                      {active ? (
+                        <motion.span
+                          layoutId="jump-test-tab"
+                          transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-[#F29A80]"
+                        />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-7">
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-              <div>
-                <span className="block text-xs text-white/55">Импульс прыжка</span>
-                <NumberDisplay
-                  value={activeTest.impulse}
-                  kind="decimal"
-                  digits={1}
-                  suffix=" кг"
-                  className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-white"
+            <div className="lg:col-span-7">
+              <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+                <div>
+                  <span className="block text-xs text-white/55">Импульс прыжка</span>
+                  <NumberDisplay
+                    value={activeTest.impulse}
+                    kind="decimal"
+                    digits={1}
+                    suffix=" кг"
+                    className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-white"
+                  />
+                </div>
+                <div>
+                  <span className="block text-xs text-white/55">Люфт корпуса</span>
+                  <span className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-[#F6F3EC]">
+                    0 мм
+                  </span>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <span className="block text-xs text-white/55">Запас стенда</span>
+                  <span className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-[#E07658]">
+                    16 кг
+                  </span>
+                </div>
+              </div>
+
+              {/* Razor-Sharp GPU scaleX Telemetry Bar */}
+              <div className="mt-6 h-[3px] w-full overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full w-full origin-left bg-[#E07658] transition-transform duration-300 ease-out"
+                  style={{ transform: `scaleX(${Math.min(1, activeTest.impulse / 16)})` }}
                 />
               </div>
-              <div>
-                <span className="block text-xs text-white/55">Люфт корпуса</span>
-                <span className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-[#F6F3EC]">
-                  0 мм
-                </span>
-              </div>
-              <div className="col-span-2 sm:col-span-1">
-                <span className="block text-xs text-white/55">Запас стенда</span>
-                <span className="mt-1.5 block font-display text-4xl font-extrabold tracking-tight text-[#E07658]">
-                  16 кг
-                </span>
-              </div>
-            </div>
 
-            {/* Razor-Sharp GPU scaleX Telemetry Bar */}
-            <div className="mt-6 h-[3px] w-full overflow-hidden bg-white/15">
-              <div
-                className="h-full w-full origin-left bg-[#E07658] transition-transform duration-300 ease-out"
-                style={{ transform: `scaleX(${Math.min(1, activeTest.impulse / 16)})` }}
-              />
+              <p className="mt-4 text-sm leading-relaxed text-white/75">{activeTest.note}</p>
             </div>
-
-            <p className="mt-4 text-sm leading-relaxed text-white/75">{activeTest.note}</p>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

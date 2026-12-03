@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
 import { scrollToSection } from "@/lib/scroll";
+import { withBasePath } from "@/lib/asset-path";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -22,10 +23,15 @@ export function HeroSection() {
       id="hero"
       className="relative flex flex-col justify-between overflow-hidden bg-[#141311] text-[#F6F3EC] md:min-h-[100svh]"
     >
-      {/* Desktop: Full-Bleed Architectural Campaign Photograph */}
-      <div className="absolute inset-0 hidden md:block">
+      {/* Desktop: Full-Bleed Architectural Campaign Photograph with Gentle Photographic Settle */}
+      <motion.div
+        initial={{ scale: 1.045 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 1.15, ease: EASE }}
+        className="absolute inset-0 hidden md:block"
+      >
         <Image
-          src="/images/hero-editorial.jpg"
+          src={withBasePath("/images/hero-editorial.jpg")}
           alt="Архитектурная башня Котострой из гнутой берёзы в солнечном интерьере с британским котом"
           fill
           priority
@@ -40,15 +46,15 @@ export function HeroSection() {
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#141311]/92 via-[#141311]/55 to-transparent"
         />
-      </div>
+      </motion.div>
 
       {/* Top spacer for fixed 64px Header */}
       <div className="h-16 shrink-0" aria-hidden="true" />
 
-      {/* Mobile (<768px): Unobstructed Architectural Portrait Framing above Typography (Zero Text on Cat) */}
+      {/* Mobile (<768px): Unobstructed Architectural Portrait Framing above Typography */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#1E1C19] md:hidden">
         <Image
-          src="/images/hero-editorial.jpg"
+          src={withBasePath("/images/hero-editorial.jpg")}
           alt="Архитектурная башня Котострой из гнутой берёзы в солнечном интерьере с британским котом"
           fill
           priority
@@ -88,7 +94,7 @@ export function HeroSection() {
             плюшевых будок, которые кренятся через месяц и портят ваш ремонт.
           </motion.p>
 
-          {/* Single Sharp Primary CTA + Quiet Underlined Editorial Link */}
+          {/* Primary CTA + Quiet Underlined Editorial Link */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -98,10 +104,10 @@ export function HeroSection() {
             <button
               type="button"
               onClick={() => scrollToSection("#collection")}
-              className="inline-flex items-center gap-3 rounded-xl bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A351A]"
+              className="group inline-flex items-center gap-3 rounded-xl bg-[#B84426] px-7 py-4 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#9A351A] active:scale-[0.99]"
             >
               Выбрать модель · от 14 900 ₽
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
             </button>
 
             <button
@@ -116,7 +122,12 @@ export function HeroSection() {
       </div>
 
       {/* Quiet Architectural Bottom Hairline Strip */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-8 sm:px-6 md:pb-9">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-8 sm:px-6 md:pb-9"
+      >
         <div className="grid gap-3.5 border-t border-white/20 pt-5 sm:grid-cols-3 sm:gap-8">
           {HERO_PROMISES.map((item) => (
             <div key={item.num} className="flex items-baseline gap-2.5 text-xs text-[#F6F3EC]/90">
@@ -125,7 +136,7 @@ export function HeroSection() {
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

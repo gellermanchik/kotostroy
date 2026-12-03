@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Onest, Wix_Madefor_Display } from "next/font/google";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { withBasePath } from "@/lib/asset-path";
 import "./globals.css";
 
 const onest = Onest({
@@ -18,7 +19,7 @@ const wixDisplay = Wix_Madefor_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kotostroy.ru"),
+  metadataBase: new URL("https://gellermanchik.github.io"),
   title: "котострой. Архитектурная мебель для котов из гнутой фанеры",
   description:
     "Московская столярная мастерская мебели для котов: башни, настенные маршруты, капсулы и сменные блоки из гнутой берёзы 15 мм и мериносового войлока 6 мм.",
@@ -28,7 +29,14 @@ export const metadata: Metadata = {
       "Гнутая берёзовая фанера 15 мм, мериносовый войлок 6 мм, тест нагрузки до 16 кг и 14 дней тест-драйва дома.",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/images/hero-editorial.jpg", width: 1376, height: 768, alt: "котострой." }],
+    images: [
+      {
+        url: withBasePath("/images/hero-editorial.jpg"),
+        width: 1376,
+        height: 768,
+        alt: "котострой.",
+      },
+    ],
   },
 };
 

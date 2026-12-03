@@ -4,6 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { Minus, Plus } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/specs-and-reviews";
+import { Reveal } from "@/components/ui/Reveal";
+import { withBasePath } from "@/lib/asset-path";
 import { cn } from "@/lib/cn";
 
 export function GuaranteeFaqSection() {
@@ -14,10 +16,10 @@ export function GuaranteeFaqSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Signature Cat-in-the-Box 14-Day Guarantee */}
-          <div className="overflow-hidden rounded-2xl bg-[#141311] text-[#F6F3EC] lg:col-span-5">
+          <Reveal className="overflow-hidden rounded-2xl bg-[#141311] text-[#F6F3EC] lg:col-span-5">
             <div className="relative aspect-[4/3] w-full overflow-hidden">
               <Image
-                src="/images/cat-in-box.jpg"
+                src={withBasePath("/images/cat-in-box.jpg")}
                 alt="Британский кот спокойно сидит в картонной коробке от доставки на фоне новой деревянной башни Котострой"
                 fill
                 sizes="(max-width: 1024px) 100vw, 42vw"
@@ -52,10 +54,10 @@ export function GuaranteeFaqSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right: Dedicated Calm FAQ Accordion */}
-          <div className="lg:col-span-7">
+          <Reveal delay={0.08} className="lg:col-span-7">
             <h2 className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#141311]">
               Частые вопросы перед заказом
             </h2>
@@ -113,7 +115,7 @@ export function GuaranteeFaqSection() {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

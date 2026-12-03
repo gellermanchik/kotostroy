@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { scrollToSection } from "@/lib/scroll";
 import { useKotostroyStore } from "@/store/useKotostroyStore";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { withBasePath } from "@/lib/asset-path";
 
 const FOOTER_NAV = [
   { href: "#philosophy", label: "Философия" },
@@ -75,24 +78,58 @@ export function FooterContacts() {
             </div>
           </div>
 
-          {/* Showroom column */}
+          {/* Showroom column with real loft showroom preview + map link */}
           <div className="border-t border-white/12 pt-8 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             <p className="text-xs font-medium text-[#E07658]">Шоурум и самовывоз (с котами можно)</p>
             <h3 className="mt-2 font-display text-xl font-bold text-white">
               Хлебозавод №9, павильон 4
             </h3>
-            <div className="mt-4 space-y-2 text-sm text-white/70">
-              <p>Москва, ул. Новодмитровская, 1с23 · 5 мин от м. Дмитровская</p>
-              <p>Ежедневно с 11:00 до 20:00</p>
-              <p>+7 (495) 000-14-04 · @kotostroy_dom</p>
-            </div>
+
             <button
               type="button"
               onClick={() => openModal({ type: "info", tab: "showroom" })}
-              className="mt-6 border-b border-[#E07658] pb-0.5 text-xs font-semibold text-[#F6F3EC] transition-colors hover:text-[#E07658]"
+              aria-label="Открыть запись в шоурум на Хлебозаводе №9"
+              className="group relative mt-4 block aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#1E1C19]"
             >
-              Записаться в шоурум или на консультацию →
+              <Image
+                src={withBasePath("/images/showroom-khlebozavod.jpg")}
+                alt="Шоурум мастерской Котострой на Хлебозаводе №9 с тремя башнями и столом образцов"
+                fill
+                sizes="(max-width: 1024px) 100vw, 360px"
+                className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
             </button>
+
+            <div className="mt-4 space-y-1.5 text-sm text-white/70">
+              <p>Москва, ул. Новодмитровская, 1с23 · 5 мин от м. Дмитровская</p>
+              <p>Ежедневно с 11:00 до 20:00</p>
+              <p>
+                <a href="tel:+74950001404" className="hover:text-white">
+                  +7 (495) 000-14-04
+                </a>{" "}
+                · @kotostroy_dom
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button
+                type="button"
+                onClick={() => openModal({ type: "info", tab: "showroom" })}
+                className="border-b border-[#E07658] pb-0.5 text-xs font-semibold text-[#F6F3EC] transition-colors hover:text-[#E07658]"
+              >
+                Записаться в шоурум →
+              </button>
+              <a
+                href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D1%83%D0%BB.%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B4%D0%BC%D0%B8%D1%82%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%2C%201%D1%8123"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 border-b border-white/25 pb-0.5 text-xs font-medium text-white/75 transition-colors hover:border-white hover:text-white"
+              >
+                <MapPin className="h-3 w-3" />
+                Яндекс Карты
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
           </div>
 
           {/* Navigation column */}
@@ -116,9 +153,17 @@ export function FooterContacts() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col justify-between gap-2 border-t border-white/12 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/12 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
           <p>© 2026 котострой. ИП Громов М.А. · ИНН 771504829104 · Собственный цех в Москве.</p>
-          <p>Все коты одобрили, кроме тех, кто пока живёт в коробке.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>Все коты одобрили, кроме тех, кто пока живёт в коробке.</span>
+            <Link
+              href="/crm"
+              className="border-b border-white/25 pb-0.5 text-white/65 transition-colors hover:border-white hover:text-white"
+            >
+              Мини-CRM лидов →
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

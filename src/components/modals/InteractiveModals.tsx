@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
@@ -31,6 +32,8 @@ import {
   type InfoModalTab,
 } from "@/store/useKotostroyStore";
 import { scheduleScrollToSection, useBodyScrollLock } from "@/lib/scroll";
+import { withBasePath } from "@/lib/asset-path";
+import { submitClientLead } from "@/lib/client-leads";
 import { cn } from "@/lib/cn";
 import { formatRub } from "@/lib/format";
 
@@ -209,7 +212,7 @@ function ProductQuickViewContent({
         <div className="lg:col-span-6">
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#ECE7DD]">
             <Image
-              src={activePhoto}
+              src={withBasePath(activePhoto)}
               alt={product.imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 440px"
@@ -565,7 +568,7 @@ function CatQuizContent() {
         <div className="mt-6 grid gap-7 lg:grid-cols-12">
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#ECE7DD] lg:col-span-5">
             <Image
-              src={primaryProduct.image}
+              src={withBasePath(primaryProduct.image)}
               alt={primaryProduct.imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 360px"
@@ -669,7 +672,7 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
 
   const isBookingTab = tab === "showroom" || tab === "callback";
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
     if (ownerName.trim().length < 2) {
@@ -681,36 +684,26 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
       return;
     }
     setSubmitting(true);
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const reqType = tab === "callback" ? "callback" : "showroom";
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          requestType: reqType,
-          ownerName: ownerName.trim(),
-          catName: reqType === "callback" ? "Консультация" : "Визит в шоурум",
-          contact: contact.trim(),
-          deliveryMode: reqType === "callback" ? "moscow" : "showroom",
-          comment: comment.trim(),
-          utmSource: (params.get("utm_source") ?? "direct").slice(0, 64),
-          utmMedium: (params.get("utm_medium") ?? "none").slice(0, 64),
-          utmCampaign: (params.get("utm_campaign") ?? "party04").slice(0, 64),
-          website,
-        }),
-      });
-      const data = (await res.json()) as { lead?: { contractNumber: string }; error?: string };
-      if (!res.ok || !data.lead) {
-        setErrorMsg(data.error ?? "Проверьте формат телефона или Telegram.");
-        return;
-      }
-      setDoneCode(data.lead.contractNumber);
-    } catch {
-      setErrorMsg("Не удалось отправить обращение. Попробуйте ещё раз.");
-    } finally {
-      setSubmitting(false);
+    const params = new URLSearchParams(window.location.search);
+    const reqType = tab === "callback" ? "callback" : "showroom";
+    const result = submitClientLead({
+      requestType: reqType,
+      ownerName: ownerName.trim(),
+      catName: reqType === "callback" ? "Консультация" : "Визит в шоурум",
+      contact: contact.trim(),
+      deliveryMode: reqType === "callback" ? "moscow" : "showroom",
+      comment: comment.trim(),
+      utmSource: (params.get("utm_source") ?? "direct").slice(0, 64),
+      utmMedium: (params.get("utm_medium") ?? "none").slice(0, 64),
+      utmCampaign: (params.get("utm_campaign") ?? "party04").slice(0, 64),
+      website,
+    });
+    setSubmitting(false);
+    if (!result.ok) {
+      setErrorMsg(result.error);
+      return;
     }
+    setDoneCode(result.lead.contractNumber);
   };
 
   return (
@@ -788,16 +781,37 @@ function StudioInfoModalContent({ initialTab }: { initialTab: InfoModalTab }) {
                 ? "Ждём на Хлебозаводе в павильоне 4 (можно прийти с котом)."
                 : "Поможем с выбором оттенка шпона и подскажем по креплению."}
             </p>
-            <button
-              type="button"
-              onClick={closeModal}
-              className="mt-5 rounded-xl bg-[#141311] px-6 py-3 text-xs font-semibold text-white"
-            >
-              Вернуться на сайт
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="rounded-xl bg-[#141311] px-6 py-3 text-xs font-semibold text-white hover:bg-[#2A2825]"
+              >
+                Вернуться на сайт
+              </button>
+              <Link
+                href="/crm"
+                onClick={closeModal}
+                className="inline-flex items-center gap-1.5 border-b border-[#B84426] pb-0.5 text-xs font-semibold text-[#B84426] hover:text-[#141311]"
+              >
+                Открыть в мини-CRM
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            {tab === "showroom" ? (
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#ECE7DD]">
+                <Image
+                  src={withBasePath("/images/showroom-khlebozavod.jpg")}
+                  alt="Шоурум Котострой на Хлебозаводе №9 с образцами шпона, войлока и всеми тремя башнями"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 760px"
+                  className="object-cover"
+                />
+              </div>
+            ) : null}
             <p className="text-sm leading-relaxed text-[#5C5852]">
               {tab === "showroom"
                 ? "Ежедневно с 11:00 до 20:00 (ул. Новодмитровская, 1с23, 5 минут от м. Дмитровская). Можно потрогать все 3 оттенка шпона, войлок и проверить устойчивость."
