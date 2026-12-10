@@ -18,8 +18,12 @@ const wixDisplay = Wix_Madefor_Display({
   display: "swap",
 });
 
+const siteOrigin = (
+  process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "https://kotostroy.ru"
+).trim();
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kotostroy.ru"),
+  metadataBase: new URL(siteOrigin),
   title: "котострой. Архитектурная мебель для котов из гнутой фанеры",
   description:
     "Московская столярная мастерская мебели для котов: башни, настенные маршруты, капсулы и сменные блоки из гнутой берёзы 15 мм и мериносового войлока 6 мм.",
